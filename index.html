@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة متابعة الخطة التشغيلية لاستمرارية الأعمال التقنية 2027م — جامعة طيبة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            tu: {
+              blue: '#4056e3',
+              emerald: '#0a8e6e',
+              cyan: '#00aeda',
+              navy: '#111144',
+              canvas: '#f4f7fe',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f4f7fe;
+      color: #111144;
+    }
+    /* Custom subtle scrollbars for Kanban and Monthly columns */
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #4056e3;
+    }
+    .drag-over {
+      background-color: rgba(64, 86, 227, 0.08) !important;
+      border-color: #4056e3 !important;
+      border-style: dashed !important;
+    }
+    .dragging-card {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-tu-canvas text-tu-navy antialiased">
+
+  <!-- Toast / Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Institutional Header -->
+  <header class="bg-gradient-to-l from-tu-navy via-[#1b2468] to-tu-blue text-white shadow-lg border-b-4 border-tu-emerald">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand & Institutional Identity -->
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- Taibah University Geometric Emblem SVG -->
+          <div class="shrink-0 w-14 h-14 rounded-2xl bg-white p-2 shadow-md flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 8 C75 8, 92 42, 88 74 C84 90, 58 92, 50 92 C42 92, 16 90, 12 74 C8 42, 25 8, 50 8 Z" stroke="#4056e3" stroke-width="5"/>
+              <path d="M50 18 C69 18, 82 45, 79 70 C76 82, 56 84, 50 84 C44 84, 24 82, 21 70 C18 45, 31 18, 50 18 Z" stroke="#00aeda" stroke-width="4.5"/>
+              <path d="M50 28 C63 28, 72 48, 70 66 C68 74, 54 76, 50 76 C46 76, 32 74, 30 66 C28 48, 37 28, 50 28 Z" stroke="#0a8e6e" stroke-width="4.5"/>
+              <circle cx="50" cy="54" r="7" fill="#4056e3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold tracking-wide text-cyan-200 bg-white/10 px-2.5 py-0.5 rounded-lg">
+                جامعة طيبة – عمادة تقنية المعلومات والتحول الرقمي | قسم استمرارية الأعمال التقنية
+              </span>
+              <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                جاري الاتصال...
+              </span>
+              <span id="excel-sync-pill" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-100 border border-cyan-400/30">
+                <span>جاهز للربط بملف الإكسل</span>
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold mt-1 text-white leading-snug">
+              لوحة متابعة الخطة التشغيلية لاستمرارية الأعمال التقنية 2027م
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100 mt-0.5">
+              المرجع الرسمي المعتمد للاعتماد ومؤشرات الأداء والتقارير الربعية: ملف الإكسل المعتمد v5
+            </p>
+          </div>
+        </div>
+
+        <!-- Excel Official Reference Reminder & Sync Actions -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2 text-xs text-blue-50 max-w-xs">
+            <div class="flex items-center gap-1.5 font-bold text-amber-300 mb-0.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              المرجع الرسمي لمؤشرات الأداء والتقارير الربعية:
+            </div>
+            <div class="font-mono text-[11px] text-cyan-200 truncate" dir="ltr" title="الخطة_التشغيلية_لاستمرارية_الأعمال_التقنية_2027_توزيع_متوازن-v5.xlsx">
+              الخطة_التشغيلية_لاستمرارية_الأعمال_التقنية_2027_توزيع_متوازن-v5.xlsx
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openExcelSyncModal()" class="inline-flex items-center justify-center gap-2 bg-tu-cyan hover:bg-[#0096bc] active:scale-[0.99] text-tu-navy font-extrabold text-xs sm:text-sm px-3.5 py-3 rounded-xl shadow-md transition cursor-pointer shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              <span>ربط ومزامنة الإكسل</span>
+            </button>
+
+            <button id="quick-sync-now-btn" onclick="triggerManualExcelSync()" title="مزامنة الآن من الرابط المحفوظ" class="hidden items-center justify-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-3 py-3 rounded-xl border border-white/25 transition cursor-pointer shrink-0">
+              <svg id="quick-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>مزامنة الآن</span>
+            </button>
+
+            <button onclick="exportCSV()" class="inline-flex items-center justify-center gap-2 bg-tu-emerald hover:bg-[#08755a] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-3.5 py-3 rounded-xl shadow-md transition cursor-pointer shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>تصدير CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- KPI & Workload Balance Bar -->
+    <section aria-label="ملخص المؤشرات وتوزيع الأعباء" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      
+      <!-- Overall Progress & Status Summary (5 cols) -->
+      <div class="xl:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-xs font-bold text-slate-500">الإنجاز العام للخطة التشغيلية 2027م</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="stat-overall-pct" class="text-2xl sm:text-3xl font-extrabold text-tu-blue">0%</span>
+              <span id="stat-total-label" class="text-xs font-semibold text-slate-500">من إجمالي 120 مهمة</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-tu-blue/10 text-tu-blue flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-3 border border-slate-200/60">
+          <div id="stat-overall-bar" class="h-full bg-gradient-to-l from-tu-emerald via-tu-cyan to-tu-blue transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- 3 Status Counters -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button onclick="quickFilterStatus('لم تبدأ')" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl p-2 text-center transition cursor-pointer">
+            <div class="text-[11px] font-bold text-slate-500">لم تبدأ</div>
+            <div id="stat-not-started" class="text-lg font-extrabold text-slate-700">120</div>
+          </button>
+          <button onclick="quickFilterStatus('قيد التنفيذ')" class="bg-cyan-50/70 hover:bg-cyan-100/70 border border-cyan-200 rounded-xl p-2 text-center transition cursor-pointer">
+            <div class="text-[11px] font-bold text-cyan-800">قيد التنفيذ</div>
+            <div id="stat-in-progress" class="text-lg font-extrabold text-tu-cyan">0</div>
+          </button>
+          <button onclick="quickFilterStatus('مكتملة')" class="bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 rounded-xl p-2 text-center transition cursor-pointer">
+            <div class="text-[11px] font-bold text-emerald-800">مكتملة</div>
+            <div id="stat-completed" class="text-lg font-extrabold text-tu-emerald">0</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Balanced Team Workload Cards (7 cols) -->
+      <div class="xl:col-span-7 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-full bg-tu-emerald"></span>
+            <h2 class="text-sm font-extrabold text-tu-navy">التوزيع المتوازن لأعباء الفريق (40 مهمة لكل عضو = 33.3%)</h2>
+          </div>
+          <button id="btn-owner-all" onclick="selectOwnerFilter('الكل')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-tu-navy text-white shadow-sm transition cursor-pointer">
+            الكل (120)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="team-cards-container">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- View Switcher & Filters Toolbar -->
+    <section aria-label="أدوات العرض والتصفية" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Board Grouping Switcher -->
+        <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 self-start">
+          <button id="view-btn-status" onclick="setBoardView('status')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-tu-blue text-white shadow transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+            <span>عرض حسب الحالة (Kanban)</span>
+          </button>
+          <button id="view-btn-month" onclick="setBoardView('month')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-tu-navy transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>عرض حسب الأشهر (يناير – ديسمبر)</span>
+          </button>
+        </div>
+
+        <!-- Search & Reset -->
+        <div class="flex flex-wrap items-center gap-2 flex-1 lg:max-w-xl">
+          <div class="relative flex-1 min-w-[220px]">
+            <input id="filter-search" type="text" oninput="applyFilters()" placeholder="بحث برقم المهمة (T001)، العنوان، المحور، أو المخرج..." class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-tu-blue focus:bg-white transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <button onclick="resetAllFilters()" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-tu-blue bg-slate-100 hover:bg-blue-50 border border-slate-200 rounded-xl transition cursor-pointer">
+            إعادة ضبط الفلاتر
+          </button>
+        </div>
+      </div>
+
+      <!-- Dropdown Filters Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+        <div>
+          <label for="filter-owner" class="block text-[11px] font-bold text-slate-500 mb-1">الموظف المسؤول</label>
+          <select id="filter-owner" onchange="applyFilters()" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue">
+            <option value="الكل">الكل (جميع الموظفين)</option>
+            <option value="ليلى طالبي">ليلى طالبي</option>
+            <option value="عماد عبد الحميد غبان">عماد عبد الحميد غبان</option>
+            <option value="عبدالمجيد طلبه">عبدالمجيد طلبه</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-quarter" class="block text-[11px] font-bold text-slate-500 mb-1">الربع السنوي</label>
+          <select id="filter-quarter" onchange="applyFilters()" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue">
+            <option value="الكل">الكل (Q1 – Q4)</option>
+            <option value="Q1">الربع الأول (Q1)</option>
+            <option value="Q2">الربع الثاني (Q2)</option>
+            <option value="Q3">الربع الثالث (Q3)</option>
+            <option value="Q4">الربع الرابع (Q4)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-month" class="block text-[11px] font-bold text-slate-500 mb-1">الشهر</label>
+          <select id="filter-month" onchange="applyFilters()" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue">
+            <option value="الكل">الكل (12 شهراً)</option>
+            <option value="يناير">يناير (1)</option>
+            <option value="فبراير">فبراير (2)</option>
+            <option value="مارس">مارس (3)</option>
+            <option value="أبريل">أبريل (4)</option>
+            <option value="مايو">مايو (5)</option>
+            <option value="يونيو">يونيو (6)</option>
+            <option value="يوليو">يوليو (7)</option>
+            <option value="أغسطس">أغسطس (8)</option>
+            <option value="سبتمبر">سبتمبر (9)</option>
+            <option value="أكتوبر">أكتوبر (10)</option>
+            <option value="نوفمبر">نوفمبر (11)</option>
+            <option value="ديسمبر">ديسمبر (12)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-type" class="block text-[11px] font-bold text-slate-500 mb-1">طبيعة النشاط</label>
+          <select id="filter-type" onchange="applyFilters()" class="w-full text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue">
+            <option value="الكل">الكل (مبادرات + دوري)</option>
+            <option value="مبادرة">مبادرة رئيسية (60)</option>
+            <option value="دوري">نشاط دوري مستمر (60)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Filter Result Info -->
+    <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+      <span id="filtered-count-label">يعرض 120 مهمة من أصل 120</span>
+      <span class="hidden sm:inline text-slate-400">تلميح: اسحب البطاقات بين الأعمدة لتغيير الحالة أو انقر على البطاقة لفتح قائمة تحقق المخرجات</span>
+    </div>
+
+    <!-- Main Board Viewport -->
+    <section id="board-viewport" class="w-full">
+      <!-- Kanban Status Board OR Monthly Columns Board rendered here -->
+    </section>
+
+  </main>
+
+  <!-- Task Detail & Deliverable Checklist Modal -->
+  <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-tu-navy/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden my-auto animate-[fadeIn_0.15s_ease-out]">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-l from-tu-navy to-tu-blue text-white px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modal-task-id" class="font-mono text-xs font-extrabold bg-white text-tu-navy px-2.5 py-0.5 rounded-lg">T001</span>
+            <span id="modal-task-type" class="text-xs font-bold bg-tu-cyan/25 text-cyan-100 border border-cyan-300/30 px-2.5 py-0.5 rounded-lg">مبادرة رئيسية</span>
+            <span id="modal-task-axis" class="text-xs font-bold bg-white/15 text-white px-2.5 py-0.5 rounded-lg">الحوكمة</span>
+            <span id="modal-task-priority" class="text-xs font-bold px-2.5 py-0.5 rounded-lg">عالية</span>
+          </div>
+          <h3 id="modal-task-title" class="text-lg sm:text-xl font-extrabold leading-snug">عنوان المهمة</h3>
+        </div>
+        <button onclick="closeTaskModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll">
+        <!-- Description -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-slate-500 mb-1">تفاصيل التنفيذ المطلوبة:</div>
+          <p id="modal-task-details" class="text-sm font-medium text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">الموظف المسؤول</div>
+            <div id="modal-task-owner" class="text-xs sm:text-sm font-extrabold text-tu-navy mt-0.5"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">تاريخ البداية</div>
+            <div id="modal-task-start" class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5 font-mono"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">تاريخ الاستحقاق</div>
+            <div id="modal-task-due" class="text-xs sm:text-sm font-extrabold text-rose-600 mt-0.5 font-mono"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">الفترة والمدة</div>
+            <div id="modal-task-period" class="text-xs sm:text-sm font-bold text-tu-blue mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Status & Completion Controls -->
+        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-tu-navy mb-1.5">حالة التنفيذ:</label>
+              <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-2xs">
+                <button type="button" onclick="setModalStatus('لم تبدأ')" id="m-status-not" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">لم تبدأ</button>
+                <button type="button" onclick="setModalStatus('قيد التنفيذ')" id="m-status-prog" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">قيد التنفيذ</button>
+                <button type="button" onclick="setModalStatus('مكتملة')" id="m-status-done" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">مكتملة</button>
+              </div>
+            </div>
+
+            <div class="flex-1 sm:max-w-[220px]">
+              <div class="flex justify-between text-xs font-extrabold text-tu-navy mb-1">
+                <span>نسبة الإنجاز:</span>
+                <span id="modal-pct-label" class="text-tu-blue">0%</span>
+              </div>
+              <input id="modal-pct-slider" type="range" min="0" max="100" step="1" oninput="onModalSliderChange(this.value)" class="w-full accent-tu-blue cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Deliverable Verification Checklist -->
+        <div class="border border-emerald-200 bg-emerald-50/30 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-tu-emerald"></span>
+                <h4 class="text-sm font-extrabold text-tu-navy">قائمة تحقق المخرجات (Deliverable Checklist)</h4>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">المخرج الرسمي المستهدف: <strong id="modal-deliverable-name" class="text-tu-emerald"></strong></p>
+            </div>
+            <span id="modal-checklist-badge" class="text-xs font-extrabold bg-tu-emerald text-white px-2.5 py-1 rounded-lg">0 / 3</span>
+          </div>
+
+          <!-- Checklist Items -->
+          <div id="modal-checklist-items" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Add Custom Checklist Item -->
+          <div class="flex items-center gap-2 pt-1">
+            <input id="new-checklist-input" type="text" placeholder="أضف خطوة تحقق إضافية للمخرج..." onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem();}" class="flex-1 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-emerald" />
+            <button type="button" onclick="addChecklistItem()" class="px-3.5 py-2 bg-tu-emerald hover:bg-[#08755a] text-white text-xs font-bold rounded-xl transition cursor-pointer shrink-0">
+              + إضافة خطوة
+            </button>
+          </div>
+        </div>
+
+        <!-- Evidence Reference Link & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-evidence-input" class="block text-xs font-extrabold text-tu-navy mb-1">رابط / مرجع الدليل (SharePoint / Drive / رقم المعاملة)</label>
+            <input id="modal-evidence-input" type="text" placeholder="مثال: https://drive... أو رقم المعاملة الإدارية" class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue focus:bg-white" />
+          </div>
+          <div>
+            <label for="modal-note-input" class="block text-xs font-extrabold text-tu-navy mb-1">ملاحظات التنفيذ والاعتماد</label>
+            <input id="modal-note-input" type="text" placeholder="أدخل أي ملاحظات متابعة أو اعتماد..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-tu-blue focus:bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-slate-500">يتم حفظ التعديلات ومزامنتها تلقائياً مع الفريق</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+            إلغاء
+          </button>
+          <button type="button" onclick="saveModalChanges()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-tu-blue hover:bg-[#3246c7] text-white shadow-md transition cursor-pointer">
+            حفظ التحديثات
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel Sync & Import Modal -->
+  <div id="excel-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-tu-navy/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-l from-tu-navy via-[#1b2468] to-tu-blue text-white px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-tu-cyan/20 border border-cyan-300/30 flex items-center justify-center text-cyan-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">ربط ومزامنة ملف الإكسل الرسمي (v5)</h3>
+            <p class="text-xs text-blue-100">أي تحديث في ملف الإكسل السحابي ينعكس تلقائياً في اللوحة لجميع الموظفين</p>
+          </div>
+        </div>
+        <button onclick="closeExcelSyncModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="px-6 pt-4 bg-slate-50 border-b border-slate-200 flex gap-2">
+        <button id="sync-tab-cloud" onclick="switchSyncTab('cloud')" class="px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-t-xl border-t border-x border-slate-200 bg-white text-tu-blue -mb-px cursor-pointer">
+          1. الربط التلقائي السحابي (OneDrive / Google Sheets)
+        </button>
+        <button id="sync-tab-file" onclick="switchSyncTab('file')" class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl text-slate-500 hover:text-tu-navy cursor-pointer">
+          2. الاستيراد المباشر من ملف (.xlsx / .csv)
+        </button>
+      </div>
+
+      <!-- Tab 1: Cloud Live Link -->
+      <div id="sync-panel-cloud" class="p-6 space-y-4">
+        <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <div class="font-extrabold text-tu-blue">طريقة الحصول على رابط المزامنة المباشر:</div>
+          <ul class="list-disc pr-5 space-y-1">
+            <li><strong>من OneDrive:</strong> افتح الملف في المتصفح ← <em>File (ملف) ← Share (مشاركة) ← Embed (تضمين)</em>، ثم انسخ الرابط الموجود في <code class="bg-white px-1 rounded border" dir="ltr">src="..."</code> والصقه هنا (سيتم تحويله تلقائياً لرابط قراءة مباشر).</li>
+            <li><strong>من Google Sheets:</strong> <em>ملف ← مشاركة ← النشر على الويب</em>، اختر ورقة <strong>«المهام بالتواريخ»</strong> وصيغة <strong>CSV</strong> وانسخ الرابط.</li>
+          </ul>
+        </div>
+
+        <div>
+          <label for="excel-cloud-url-input" class="block text-xs font-extrabold text-tu-navy mb-1.5">رابط ملف الإكسل السحابي (OneDrive Embed/Download أو Google Sheets CSV):</label>
+          <input id="excel-cloud-url-input" type="url" dir="ltr" placeholder="https://onedrive.live.com/embed?... أو https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+            class="w-full text-xs sm:text-sm font-mono bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-tu-blue focus:bg-white" />
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <label for="excel-auto-poll-checkbox" class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="excel-auto-poll-checkbox" type="checkbox" checked class="w-4 h-4 rounded accent-tu-emerald cursor-pointer" />
+            <span class="text-xs sm:text-sm font-bold text-tu-navy">تحديث تلقائي عند فتح الصفحة وكل دقيقتين (Live Sync)</span>
+          </label>
+          <button type="button" onclick="clearSavedCloudSync()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
+            إلغاء الربط
+          </button>
+        </div>
+
+        <div id="sync-feedback-box" class="hidden rounded-xl p-3 text-xs font-bold"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeExcelSyncModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            إغلاق
+          </button>
+          <button type="button" id="btn-save-and-sync" onclick="saveAndSyncCloudExcel()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-tu-emerald hover:bg-[#08755a] text-white shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>حفظ الرابط ومزامنة الآن</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Direct File Upload (.xlsx / .csv) -->
+      <div id="sync-panel-file" class="p-6 space-y-4 hidden">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          إذا كنت تعدّل على ملف الإكسل داخل مجلد <strong>OneDrive</strong> المزامَن على جهازك، اختر الملف مباشرة لتحديث جميع البطاقات الـ 120 ومزامنتها فوراً مع بقية أعضاء الفريق:
+        </p>
+
+        <label for="excel-local-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-tu-blue/40 hover:border-tu-blue bg-blue-50/30 hover:bg-blue-50/70 rounded-2xl p-8 text-center cursor-pointer transition">
+          <div class="w-12 h-12 rounded-2xl bg-tu-blue/10 text-tu-blue flex items-center justify-center mb-3">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <span class="text-sm font-extrabold text-tu-navy">اضغط لاختيار ملف الإكسل (.xlsx أو .csv)</span>
+          <span class="text-xs text-slate-500 mt-1" dir="ltr">الخطة_التشغيلية_لاستمرارية_الأعمال_التقنية_2027_توزيع_متوازن-v5.xlsx</span>
+          <input id="excel-local-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleLocalExcelFileUpload(event)" class="hidden" />
+        </label>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="closeExcelSyncModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Firebase Integration -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Exact 120 balanced tasks dataset from الخطة_التشغيلية_لاستمرارية_الأعمال_التقنية_2027_توزيع_متوازن-v5.xlsx
+    const INITIAL_TASKS = [
+      {"id": "T001", "type": "مبادرة", "axis": "الحوكمة", "title": "مراجعة سياسة استمرارية الأعمال التقنية", "details": "مراجعة السياسة الحالية والمتطلبات ذات العلاقة وتحديد الفجوات", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-02", "due": "2027-01-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سياسة محدثة", "note": ""},
+      {"id": "T002", "type": "مبادرة", "axis": "الحوكمة", "title": "تحديث إجراءات القسم", "details": "تحديث إجراءات العمل ومسارات الاعتماد والتصعيد", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-05", "due": "2027-01-09", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "دليل إجراءات محدث", "note": ""},
+      {"id": "T003", "type": "مبادرة", "axis": "الحوكمة", "title": "مراجعة المسؤوليات والبدلاء", "details": "تحديد مسؤوليات القسم والإدارات الفنية والبدلاء", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-08", "due": "2027-01-12", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "مصفوفة RACI", "note": ""},
+      {"id": "T004", "type": "مبادرة", "axis": "حوكمة", "title": "إعداد سجل الوثائق", "details": "حصر الخطط والسياسات والنماذج والإصدارات وتواريخ المراجعة", "owner": "عبدالمجيد طلبه", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-11", "due": "2027-01-15", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "سجل الوثائق", "note": ""},
+      {"id": "T005", "type": "مبادرة", "axis": "حصر الأنظمة", "title": "تحديث قائمة الأنظمة الحرجة", "details": "مخاطبة الإدارات التقنية ومالكي الخدمات لتحديث القائمة", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-14", "due": "2027-01-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "قائمة الأنظمة الحرجة", "note": ""},
+      {"id": "T006", "type": "مبادرة", "axis": "التوعية", "title": "إعداد خطة التوعية والتدريب 2027", "details": "تحديد الفئات والموضوعات والجدول ووسائل قياس المشاركة", "owner": "عبدالمجيد طلبه", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-17", "due": "2027-01-21", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "خطة توعية معتمدة", "note": ""},
+      {"id": "T007", "type": "مبادرة", "axis": "الحوادث", "title": "تحديث سجل الحوادث والانقطاعات", "details": "حصر الحوادث وتصنيفها وتحديث بياناتها", "owner": "عبدالمجيد طلبه", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-20", "due": "2027-01-24", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": ""},
+      {"id": "T008", "type": "مبادرة", "axis": "حصر الأنظمة", "title": "تصنيف الأنظمة والخدمات", "details": "تصنيف الأنظمة حسب الأثر التشغيلي والتعليمي والإداري", "owner": "ليلى طالبي", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-02", "due": "2027-02-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "مصفوفة تصنيف الأنظمة", "note": ""},
+      {"id": "T009", "type": "مبادرة", "axis": "حصر الأنظمة", "title": "تحديد مالك كل نظام", "details": "توثيق مالك الأعمال والمسؤول الفني والبديل لكل نظام", "owner": "عبدالمجيد طلبه", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-05", "due": "2027-02-09", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مالكي الأنظمة", "note": ""},
+      {"id": "T010", "type": "مبادرة", "axis": "الأصول والاعتماديات", "title": "حصر البنية التحتية", "details": "حصر الخوادم الافتراضية والفيزيائية وقواعد البيانات والتخزين", "owner": "عماد عبد الحميد غبان", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-08", "due": "2027-02-12", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل الأصول التقنية", "note": ""},
+      {"id": "T011", "type": "مبادرة", "axis": "الأصول والاعتماديات", "title": "حصر خدمات الشبكة", "details": "حصر الشبكات والإنترنت والربط والاتصالات ومكونات الشبكة الحرجة", "owner": "عماد عبد الحميد غبان", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-11", "due": "2027-02-15", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل خدمات الشبكة", "note": ""},
+      {"id": "T012", "type": "مبادرة", "axis": "الأصول والاعتماديات", "title": "حصر الخدمات المشتركة", "details": "توثيق AD وDNS وDHCP والبريد وخدمات المصادقة", "owner": "عماد عبد الحميد غبان", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-14", "due": "2027-02-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل الخدمات المشتركة", "note": ""},
+      {"id": "T013", "type": "مبادرة", "axis": "BIA", "title": "تحديث نموذج تحليل أثر الأعمال BIA", "details": "إعداد نموذج موحد لجمع بيانات أثر توقف الخدمات", "owner": "ليلى طالبي", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-17", "due": "2027-02-21", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "نموذج BIA", "note": ""},
+      {"id": "T014", "type": "مبادرة", "axis": "BIA", "title": "جمع بيانات الأثر من الإدارات", "details": "التنسيق مع الإدارات المالكة لتحديد أثر الانقطاع", "owner": "ليلى طالبي", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-20", "due": "2027-02-24", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "استبيانات BIA مكتملة", "note": ""},
+      {"id": "T015", "type": "مبادرة", "axis": "BIA", "title": "تحديد RTO وRPO", "details": "توثيق أهداف الاستعادة وفقدان البيانات لكل نظام حرج بالتنسيق مع المالك", "owner": "عماد عبد الحميد غبان", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-23", "due": "2027-02-27", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "مصفوفة RTO/RPO", "note": ""},
+      {"id": "T016", "type": "مبادرة", "axis": "المخاطر", "title": "تحديث سجل المخاطر التقنية", "details": "تقييم المخاطر الحالية والناشئة وتحديد مستوى الخطر", "owner": "ليلى طالبي", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-02", "due": "2027-03-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": ""},
+      {"id": "T017", "type": "مبادرة", "axis": "المخاطر", "title": "تحليل مخاطر مراكز البيانات", "details": "تقييم مخاطر الطاقة والتبريد والحريق وتعطل الأجهزة", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-05", "due": "2027-03-09", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقييم مخاطر مركز البيانات", "note": ""},
+      {"id": "T018", "type": "مبادرة", "axis": "المخاطر", "title": "تحليل مخاطر الشبكات والاتصالات", "details": "تقييم مخاطر الإنترنت والربط الداخلي ومزودي الخدمة", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-08", "due": "2027-03-12", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقييم مخاطر الشبكات", "note": ""},
+      {"id": "T019", "type": "مبادرة", "axis": "المخاطر", "title": "التنسيق بشأن المخاطر السيبرانية", "details": "التنسيق مع الأمن السيبراني بشأن الفدية والاختراق وفقدان البيانات", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-11", "due": "2027-03-15", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر سيبرانية", "note": ""},
+      {"id": "T020", "type": "مبادرة", "axis": "BCP", "title": "مراجعة وتحديث خطط BCP", "details": "مراجعة الخطط وإضافة سيناريوهات الانقطاع وإجراءات الاستجابة", "owner": "ليلى طالبي", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-14", "due": "2027-03-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "خطط BCP محدثة", "note": ""},
+      {"id": "T021", "type": "مبادرة", "axis": "BCP", "title": "تحديث فرق الاستجابة والتصعيد", "details": "تحديث الأعضاء والبدلاء ومستويات التصعيد وبيانات الاتصال", "owner": "عبدالمجيد طلبه", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-17", "due": "2027-03-21", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "دليل التصعيد والاتصال", "note": ""},
+      {"id": "T022", "type": "مبادرة", "axis": "DRP", "title": "مراجعة خطة DRP", "details": "مراجعة الخطة وتحديد الفجوات الفنية والتنظيمية", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-20", "due": "2027-03-24", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة DRP", "note": ""},
+      {"id": "T023", "type": "مبادرة", "axis": "DRP", "title": "إعداد إجراءات التعافي لكل نظام حرج", "details": "توثيق خطوات الاستعادة والمتطلبات الفنية والاعتماديات", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-23", "due": "2027-03-27", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "Runbooks للأنظمة الحرجة", "note": ""},
+      {"id": "T024", "type": "مبادرة", "axis": "DRP", "title": "توثيق إجراءات Failover وFailback", "details": "توثيق التحويل للبيئة البديلة والعودة للبيئة الأساسية", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-26", "due": "2027-03-30", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "إجراءات Failover/Failback", "note": ""},
+      {"id": "T025", "type": "مبادرة", "axis": "النسخ الاحتياطي", "title": "مراجعة سياسة النسخ الاحتياطي", "details": "مراجعة الجداول والاحتفاظ والتشفير والحماية", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-02", "due": "2027-04-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سياسة نسخ محدثة", "note": ""},
+      {"id": "T026", "type": "مبادرة", "axis": "النسخ الاحتياطي", "title": "مطابقة الأنظمة الحرجة مع نطاق النسخ", "details": "التأكد من شمول جميع الأنظمة الحرجة بالنسخ", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-06", "due": "2027-04-10", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "مصفوفة تغطية النسخ", "note": ""},
+      {"id": "T027", "type": "مبادرة", "axis": "النسخ الاحتياطي", "title": "اختبار استعادة الملفات", "details": "استعادة عينات ملفات والتحقق من سلامتها", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-10", "due": "2027-04-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار ملفات", "note": ""},
+      {"id": "T028", "type": "مبادرة", "axis": "النسخ الاحتياطي", "title": "اختبار استعادة الخوادم", "details": "تنفيذ استعادة تجريبية لخوادم افتراضية مختارة", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-14", "due": "2027-04-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار خوادم", "note": ""},
+      {"id": "T029", "type": "مبادرة", "axis": "النسخ الاحتياطي", "title": "اختبار استعادة قواعد البيانات", "details": "استعادة قاعدة بيانات تجريبية والتحقق من الاتساق", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-18", "due": "2027-04-22", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار قواعد بيانات", "note": ""},
+      {"id": "T030", "type": "مبادرة", "axis": "الاختبارات", "title": "إعداد خطة الاختبارات السنوية", "details": "تحديد النطاق والسيناريوهات والمواعيد والموافقات وخطة الرجوع", "owner": "عماد عبد الحميد غبان", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-02", "due": "2027-05-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "خطة اختبارات معتمدة", "note": ""},
+      {"id": "T031", "type": "مبادرة", "axis": "الاختبارات", "title": "اختبار تعافٍ لخدمة حرجة", "details": "اختبار خدمة بالتنسيق مع مالك النظام في بيئة معتمدة", "owner": "عماد عبد الحميد غبان", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-08", "due": "2027-05-12", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار خدمة حرجة", "note": ""},
+      {"id": "T032", "type": "مبادرة", "axis": "الاختبارات", "title": "قياس RTO/RPO الفعلي", "details": "مقارنة نتائج الاختبارات بالأهداف المعتمدة", "owner": "عماد عبد الحميد غبان", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-14", "due": "2027-05-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير قياس RTO/RPO", "note": ""},
+      {"id": "T033", "type": "مبادرة", "axis": "الاختبارات", "title": "متابعة الملاحظات التصحيحية", "details": "تحديد المسؤول والموعد وإعادة الاختبار عند الحاجة", "owner": "عماد عبد الحميد غبان", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-20", "due": "2027-05-24", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل إجراءات تصحيحية", "note": ""},
+      {"id": "T034", "type": "مبادرة", "axis": "جاهزية البنية التحتية", "title": "مراجعة جاهزية مركز البيانات", "details": "التحقق من الطاقة والتبريد والحماية والمراقبة مع الفرق المختصة", "owner": "عماد عبد الحميد غبان", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-02", "due": "2027-06-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "قائمة تحقق مركز البيانات", "note": ""},
+      {"id": "T035", "type": "مبادرة", "axis": "الاتصالات", "title": "التحقق من اتصالات الإنترنت البديلة", "details": "التحقق من جاهزية مزودي الاتصال ومسارات الطوارئ", "owner": "عماد عبد الحميد غبان", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-06", "due": "2027-06-10", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر تحقق الاتصالات", "note": ""},
+      {"id": "T036", "type": "مبادرة", "axis": "الاتصالات", "title": "اختبار مسارات الاتصال البديلة", "details": "اختبار التحول للمسارات البديلة بعد الموافقات والتنسيق", "owner": "عماد عبد الحميد غبان", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-10", "due": "2027-06-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار الاتصال", "note": ""},
+      {"id": "T037", "type": "مبادرة", "axis": "التمارين", "title": "تنفيذ تمرين انقطاع الإنترنت", "details": "محاكاة فقدان الاتصال الأساسي والتحقق من إجراءات البدائل والتصعيد", "owner": "عبدالمجيد طلبه", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-14", "due": "2027-06-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير تمرين اتصال", "note": ""},
+      {"id": "T038", "type": "مبادرة", "axis": "التقارير", "title": "مراجعة نصف سنوية للخطط والمخاطر", "details": "مراجعة التحديثات والاعتماديات والمخاطر والفجوات", "owner": "ليلى طالبي", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-18", "due": "2027-06-22", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة نصف سنوية", "note": ""},
+      {"id": "T039", "type": "مبادرة", "axis": "التقييم", "title": "تنفيذ مراجعة منتصف العام", "details": "قياس إنجاز الخطة ومؤشرات الأداء والفجوات والتأخير", "owner": "عبدالمجيد طلبه", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-02", "due": "2027-07-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير منتصف العام", "note": ""},
+      {"id": "T040", "type": "مبادرة", "axis": "الحوكمة", "title": "المراجعة الدورية للوثائق", "details": "مراجعة الوثائق بعد نصف عام وتحديث الإصدارات", "owner": "عبدالمجيد طلبه", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-10", "due": "2027-07-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "سجل مراجعة الوثائق", "note": ""},
+      {"id": "T041", "type": "مبادرة", "axis": "الإدارة", "title": "رفع تقرير الجاهزية للإدارة", "details": "عرض الإنجاز والمخاطر والاحتياجات والقرارات المطلوبة", "owner": "عبدالمجيد طلبه", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-18", "due": "2027-07-22", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير جاهزية للإدارة", "note": "يُعدّ ويُنسّق من الموظف المسؤول ويُعتمد من رئيس القسم"},
+      {"id": "T042", "type": "مبادرة", "axis": "الاختبارات", "title": "تمرين فقدان مركز البيانات", "details": "تنفيذ محاكاة مكتبية أو فنية معتمدة لفقدان البيئة الأساسية", "owner": "عماد عبد الحميد غبان", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-02", "due": "2027-08-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير تمرين DR", "note": ""},
+      {"id": "T043", "type": "مبادرة", "axis": "الاختبارات", "title": "اختبار إجراءات DRP", "details": "التحقق من قابلية تنفيذ خطوات التعافي وترتيب الاستعادة", "owner": "عماد عبد الحميد غبان", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-10", "due": "2027-08-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار DRP", "note": ""},
+      {"id": "T044", "type": "مبادرة", "axis": "التمارين", "title": "تقييم الاتصال والتصعيد أثناء تمرين DR", "details": "قياس سرعة الإشعار ووضوح الأدوار وسلامة القرارات", "owner": "عبدالمجيد طلبه", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-18", "due": "2027-08-22", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "تقرير تقييم التمرين", "note": ""},
+      {"id": "T045", "type": "مبادرة", "axis": "الأمن السيبراني", "title": "مراجعة سيناريو التعافي من هجمات الفدية", "details": "تحديد العزل والتحقق من سلامة النسخ والاستعادة الآمنة", "owner": "عماد عبد الحميد غبان", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-02", "due": "2027-09-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "إجراء تعافٍ من الفدية", "note": ""},
+      {"id": "T046", "type": "مبادرة", "axis": "الأمن السيبراني", "title": "اختبار استعادة بيئة نظيفة", "details": "محاكاة استعادة بيئة تجريبية موثوقة بعد حادث سيبراني", "owner": "عماد عبد الحميد غبان", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-09", "due": "2027-09-13", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر اختبار استعادة آمنة", "note": ""},
+      {"id": "T047", "type": "مبادرة", "axis": "التمارين", "title": "تنفيذ تمرين سيناريو سيبراني", "details": "محاكاة حادث سيبراني يؤثر على الخدمات الحرجة", "owner": "عبدالمجيد طلبه", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-16", "due": "2027-09-20", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير تمرين سيبراني", "note": ""},
+      {"id": "T048", "type": "مبادرة", "axis": "الموردون", "title": "حصر الموردين ومزودي الخدمات الحرجين", "details": "حصر الاتصالات والدعم والاستضافة والخدمات المعتمد عليها", "owner": "عبدالمجيد طلبه", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-02", "due": "2027-10-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل الموردين الحرجين", "note": ""},
+      {"id": "T049", "type": "مبادرة", "axis": "الموردون", "title": "مراجعة اتفاقيات SLA", "details": "مراجعة أوقات الاستجابة والمعالجة والتزامات الخدمة", "owner": "ليلى طالبي", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-08", "due": "2027-10-12", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير SLA", "note": ""},
+      {"id": "T050", "type": "مبادرة", "axis": "الموردون", "title": "اختبار الاتصال والتصعيد مع الموردين", "details": "التحقق من الوصول إلى فرق الدعم في حالات الطوارئ", "owner": "عبدالمجيد طلبه", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-14", "due": "2027-10-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "محضر اختبار اتصال", "note": ""},
+      {"id": "T051", "type": "مبادرة", "axis": "المخاطر", "title": "تقييم مخاطر الموردين", "details": "تقييم أثر تعطل المورد ووجود بدائل وخطط معالجة", "owner": "ليلى طالبي", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-20", "due": "2027-10-24", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقييم مخاطر الموردين", "note": ""},
+      {"id": "T052", "type": "مبادرة", "axis": "التدقيق", "title": "مراجعة متطلبات ISO 22301 وNCA", "details": "تقييم المتطلبات ذات العلاقة بنطاق القسم وتوثيق الأدلة", "owner": "ليلى طالبي", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-02", "due": "2027-11-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "مصفوفة امتثال", "note": ""},
+      {"id": "T053", "type": "مبادرة", "axis": "التدقيق", "title": "تنفيذ تقييم داخلي للقسم", "details": "مراجعة الخطط والسجلات والاختبارات والأدلة", "owner": "ليلى طالبي", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-07", "due": "2027-11-11", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير تقييم داخلي", "note": ""},
+      {"id": "T054", "type": "مبادرة", "axis": "التدقيق", "title": "إعداد سجل الفجوات وخطة المعالجة", "details": "تصنيف الفجوات وتحديد الإجراء والمسؤول والموعد", "owner": "ليلى طالبي", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-12", "due": "2027-11-16", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل فجوات وخطة معالجة", "note": ""},
+      {"id": "T055", "type": "مبادرة", "axis": "الاختبارات", "title": "إعادة اختبار الملاحظات الحرجة", "details": "التحقق من فعالية الإجراءات التصحيحية بعد المعالجة", "owner": "عماد عبد الحميد غبان", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-17", "due": "2027-11-21", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محاضر إعادة اختبار", "note": ""},
+      {"id": "T056", "type": "مبادرة", "axis": "التقارير", "title": "إعداد التقرير السنوي 2027", "details": "تقييم الخطة والنتائج والجاهزية والحوادث والاختبارات", "owner": "عبدالمجيد طلبه", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-02", "due": "2027-12-06", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "التقرير السنوي", "note": ""},
+      {"id": "T057", "type": "مبادرة", "axis": "الإدارة", "title": "مراجعة الإدارة واعتماد نتائج العام", "details": "عرض الإنجازات والمخاطر المتبقية والاحتياجات", "owner": "عبدالمجيد طلبه", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-06", "due": "2027-12-10", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "محضر مراجعة الإدارة", "note": "يُعدّ ويُنسّق من الموظف المسؤول ويُعتمد من رئيس القسم"},
+      {"id": "T058", "type": "مبادرة", "axis": "التخطيط", "title": "إعداد الخطة التشغيلية لعام 2028", "details": "تحديد الأولويات والمبادرات والموارد المطلوبة", "owner": "ليلى طالبي", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-10", "due": "2027-12-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "خطة 2028", "note": ""},
+      {"id": "T059", "type": "مبادرة", "axis": "التوعية", "title": "إعداد تقرير التوعية والتمارين السنوي", "details": "توثيق الأنشطة والحضور والنتائج والدروس المستفادة", "owner": "عبدالمجيد طلبه", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-14", "due": "2027-12-18", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "تقرير التوعية السنوي", "note": ""},
+      {"id": "T060", "type": "مبادرة", "axis": "التعافي", "title": "إعداد تقرير التعافي التقني السنوي", "details": "تجميع نتائج النسخ والاستعادة وRTO/RPO والاختبارات", "owner": "عماد عبد الحميد غبان", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-18", "due": "2027-12-22", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير التعافي التقني", "note": ""},
+      {"id": "T061", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-01", "due": "2027-01-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T062", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-01", "due": "2027-01-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T063", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-10", "due": "2027-01-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T064", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-25", "due": "2027-01-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T065", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "يناير", "monthNum": 1, "quarter": "Q1", "start": "2027-01-25", "due": "2027-01-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T066", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-01", "due": "2027-02-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T067", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-01", "due": "2027-02-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T068", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-10", "due": "2027-02-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T069", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-22", "due": "2027-02-26", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T070", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "فبراير", "monthNum": 2, "quarter": "Q1", "start": "2027-02-22", "due": "2027-02-26", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T071", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-01", "due": "2027-03-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T072", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-01", "due": "2027-03-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T073", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-10", "due": "2027-03-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T074", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-25", "due": "2027-03-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T075", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "مارس", "monthNum": 3, "quarter": "Q1", "start": "2027-03-25", "due": "2027-03-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T076", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-01", "due": "2027-04-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T077", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-01", "due": "2027-04-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T078", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-10", "due": "2027-04-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T079", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-24", "due": "2027-04-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T080", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "أبريل", "monthNum": 4, "quarter": "Q2", "start": "2027-04-24", "due": "2027-04-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T081", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-01", "due": "2027-05-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T082", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-01", "due": "2027-05-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T083", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-10", "due": "2027-05-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T084", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-25", "due": "2027-05-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T085", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "مايو", "monthNum": 5, "quarter": "Q2", "start": "2027-05-25", "due": "2027-05-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T086", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-01", "due": "2027-06-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T087", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-01", "due": "2027-06-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T088", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-10", "due": "2027-06-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T089", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-24", "due": "2027-06-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T090", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "يونيو", "monthNum": 6, "quarter": "Q2", "start": "2027-06-24", "due": "2027-06-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T091", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-01", "due": "2027-07-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T092", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-01", "due": "2027-07-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T093", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-10", "due": "2027-07-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T094", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-25", "due": "2027-07-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T095", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "يوليو", "monthNum": 7, "quarter": "Q3", "start": "2027-07-25", "due": "2027-07-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T096", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-01", "due": "2027-08-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T097", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-01", "due": "2027-08-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T098", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-10", "due": "2027-08-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T099", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-25", "due": "2027-08-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T100", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "أغسطس", "monthNum": 8, "quarter": "Q3", "start": "2027-08-25", "due": "2027-08-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T101", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-01", "due": "2027-09-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T102", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-01", "due": "2027-09-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T103", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-10", "due": "2027-09-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T104", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-24", "due": "2027-09-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T105", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "سبتمبر", "monthNum": 9, "quarter": "Q3", "start": "2027-09-24", "due": "2027-09-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T106", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-01", "due": "2027-10-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T107", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-01", "due": "2027-10-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T108", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-10", "due": "2027-10-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T109", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-25", "due": "2027-10-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T110", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "أكتوبر", "monthNum": 10, "quarter": "Q4", "start": "2027-10-25", "due": "2027-10-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T111", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-01", "due": "2027-11-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T112", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-01", "due": "2027-11-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T113", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-10", "due": "2027-11-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T114", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-24", "due": "2027-11-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T115", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "نوفمبر", "monthNum": 11, "quarter": "Q4", "start": "2027-11-24", "due": "2027-11-28", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T116", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة الحوادث والانقطاعات وتحديث السجل", "details": "مراجعة الحوادث الجديدة وتصنيفها وتحليل المؤثر منها", "owner": "ليلى طالبي", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-01", "due": "2027-12-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل حوادث محدث", "note": "يتكرر شهرياً"},
+      {"id": "T117", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "مراجعة تقارير النسخ الاحتياطي", "details": "مراجعة نجاح وفشل النسخ ومعالجة الفشل والتصعيد", "owner": "عماد عبد الحميد غبان", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-01", "due": "2027-12-05", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "تقرير مراجعة النسخ", "note": "يتكرر شهرياً"},
+      {"id": "T118", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "متابعة المخاطر والإجراءات التصحيحية", "details": "تحديث حالة المخاطر والإجراءات المفتوحة", "owner": "ليلى طالبي", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-10", "due": "2027-12-14", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "عالية", "deliverable": "سجل مخاطر محدث", "note": "يتكرر شهرياً"},
+      {"id": "T119", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث مؤشرات الأداء", "details": "تحديث المؤشرات ومراجعة الأدلة والاتجاهات", "owner": "عبدالمجيد طلبه", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-25", "due": "2027-12-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "لوحة مؤشرات محدثة", "note": "يتكرر شهرياً"},
+      {"id": "T120", "type": "دوري", "axis": "أنشطة دورية مستمرة", "title": "تحديث بيانات اتصال الطوارئ عند التغيير", "details": "التحقق من أي تغييرات في بيانات مسؤولي الطوارئ والموردين", "owner": "عبدالمجيد طلبه", "month": "ديسمبر", "monthNum": 12, "quarter": "Q4", "start": "2027-12-25", "due": "2027-12-29", "days": 5, "pct": 0, "status": "لم تبدأ", "priority": "متوسطة", "deliverable": "مصفوفة اتصال محدثة", "note": "يتكرر شهرياً"}
+    ];
+
+    const TEAM_META = [
+      {
+        name: "ليلى طالبي",
+        short: "ليلى",
+        role: "حوكمة، BIA، مخاطر، تدقيق",
+        color: "#4056e3",
+        bgLight: "bg-indigo-50",
+        textCol: "text-[#4056e3]",
+        borderCol: "border-[#4056e3]/30",
+        badgeBg: "bg-[#4056e3]"
+      },
+      {
+        name: "عماد عبد الحميد غبان",
+        short: "عماد",
+        role: "بنية تحتية، DRP، نسخ احتياطي، اختبارات",
+        color: "#0a8e6e",
+        bgLight: "bg-emerald-50",
+        textCol: "text-[#0a8e6e]",
+        borderCol: "border-[#0a8e6e]/30",
+        badgeBg: "bg-[#0a8e6e]"
+      },
+      {
+        name: "عبدالمجيد طلبه",
+        short: "عبدالمجيد",
+        role: "توعية، تمارين، اتصالات، تقارير ومؤشرات",
+        color: "#00aeda",
+        bgLight: "bg-cyan-50",
+        textCol: "text-[#0088ab]",
+        borderCol: "border-[#00aeda]/40",
+        badgeBg: "bg-[#00aeda]"
+      }
+    ];
+
+    const MONTHS_ORDER = [
+      { num: 1, name: "يناير", quarter: "Q1" },
+      { num: 2, name: "فبراير", quarter: "Q1" },
+      { num: 3, name: "مارس", quarter: "Q1" },
+      { num: 4, name: "أبريل", quarter: "Q2" },
+      { num: 5, name: "مايو", quarter: "Q2" },
+      { num: 6, name: "يونيو", quarter: "Q2" },
+      { num: 7, name: "يوليو", quarter: "Q3" },
+      { num: 8, name: "أغسطس", quarter: "Q3" },
+      { num: 9, name: "سبتمبر", quarter: "Q3" },
+      { num: 10, name: "أكتوبر", quarter: "Q4" },
+      { num: 11, name: "نوفمبر", quarter: "Q4" },
+      { num: 12, name: "ديسمبر", quarter: "Q4" }
+    ];
+
+    function createDefaultChecklist(deliverable) {
+      return [
+        { id: "c1", text: `إعداد المسودة الفنية لـ (${deliverable})`, done: false },
+        { id: "c2", text: `المراجعة الفنية والتحقق من اكتمال المتطلبات`, done: false },
+        { id: "c3", text: `اعتماد المخرج وإرفاق الدليل في ملف الإكسل الرسمي`, done: false }
+      ];
+    }
+
+    // Application State
+    let tasksMap = new Map();
+    INITIAL_TASKS.forEach(t => {
+      tasksMap.set(t.id, {
+        ...t,
+        evidence: "",
+        checklist: createDefaultChecklist(t.deliverable)
+      });
+    });
+
+    let currentView = "status"; // 'status' or 'month'
+    let filters = {
+      owner: "الكل",
+      quarter: "الكل",
+      month: "الكل",
+      type: "الكل",
+      search: ""
+    };
+
+    let activeModalTaskId = null;
+    let modalDraftTask = null;
+    let draggedTaskId = null;
+
+    // Firebase Variables
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudConnected = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'taibah-bcp-2027-default';
+
+    // Excel Live Sync State
+    const EXCEL_URL_STORAGE_KEY = 'taibah_bcp_excel_url_v5';
+    const EXCEL_POLL_STORAGE_KEY = 'taibah_bcp_excel_poll_v5';
+    let savedExcelUrl = localStorage.getItem(EXCEL_URL_STORAGE_KEY) || '';
+    let autoPollExcel = localStorage.getItem(EXCEL_POLL_STORAGE_KEY) !== 'false';
+    let excelPollTimer = null;
+
+    // Initialize Firebase
+    async function initFirebase() {
+      const badge = document.getElementById("sync-status-badge");
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error("No firebase config");
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+
+        if (!currentUser) return;
+
+        isCloudConnected = true;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> متصل ومُزامَن لحظياً`;
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-400/40";
+
+        // Listen to shared Excel Sync settings so all team members inherit the configured link automatically
+        const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bcp_settings_2027', 'excel_sync');
+        onSnapshot(settingsDocRef, (docSnap) => {
+          if (docSnap.exists()) {
+            const cfg = docSnap.data();
+            if (cfg && typeof cfg.url === 'string' && cfg.url !== savedExcelUrl) {
+              savedExcelUrl = cfg.url;
+              localStorage.setItem(EXCEL_URL_STORAGE_KEY, savedExcelUrl);
+              updateExcelSyncUIState();
+              if (savedExcelUrl) {
+                fetchAndSyncFromExcelUrl(savedExcelUrl, true);
+              }
+            }
+          }
+        }, (err) => console.warn("Settings listener error:", err));
+
+        // Listen to public shared tasks collection so the team collaborates in real time
+        const tasksColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bcp_tasks_2027');
+        onSnapshot(tasksColRef, (snapshot) => {
+          let changed = false;
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.id && tasksMap.has(data.id)) {
+              const existing = tasksMap.get(data.id);
+              tasksMap.set(data.id, {
+                ...existing,
+                owner: data.owner ?? existing.owner,
+                due: data.due ?? existing.due,
+                status: data.status ?? existing.status,
+                pct: typeof data.pct === 'number' ? data.pct : existing.pct,
+                note: data.note ?? existing.note,
+                evidence: data.evidence ?? existing.evidence,
+                checklist: Array.isArray(data.checklist) && data.checklist.length > 0 ? data.checklist : existing.checklist
+              });
+              changed = true;
+            }
+          });
+          if (changed) {
+            renderAll();
+          }
+        }, (error) => {
+          console.error("Firestore onSnapshot error:", error);
+          setOfflineMode();
+        });
+
+      } catch (err) {
+        console.warn("Running in local session mode:", err.message);
+        setOfflineMode();
+      }
+    }
+
+    function setOfflineMode() {
+      isCloudConnected = false;
+      const badge = document.getElementById("sync-status-badge");
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> وضع الجلسة المحلية`;
+      badge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-100 border border-amber-400/30";
+    }
+
+    async function persistTaskUpdate(task) {
+      tasksMap.set(task.id, { ...task });
+      renderAll();
+
+      if (isCloudConnected && db && currentUser) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bcp_tasks_2027', task.id);
+          await setDoc(docRef, {
+            id: task.id,
+            status: task.status,
+            pct: task.pct,
+            note: task.note || "",
+            evidence: task.evidence || "",
+            checklist: task.checklist,
+            updatedAt: new Date().toISOString(),
+            updatedBy: currentUser.uid
+          }, { merge: true });
+        } catch (err) {
+          console.error("Failed to save to Firestore:", err);
+          showToast("تعذر الحفظ السحابي، تم الحفظ محلياً", "amber");
+        }
+      }
+    }
+
+    // Toast notification
+    function showToast(message, tone = "emerald") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = tone === "emerald"
+        ? "bg-tu-navy text-white border-r-4 border-tu-emerald"
+        : "bg-amber-900 text-amber-50 border-r-4 border-amber-400";
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Filtering logic
+    function getFilteredTasks() {
+      const all = Array.from(tasksMap.values());
+      const q = filters.search.trim().toLowerCase();
+
+      return all.filter(t => {
+        if (filters.owner !== "الكل" && t.owner !== filters.owner) return false;
+        if (filters.quarter !== "الكل" && t.quarter !== filters.quarter) return false;
+        if (filters.month !== "الكل" && t.month !== filters.month) return false;
+        if (filters.type !== "الكل" && t.type !== filters.type) return false;
+        if (q) {
+          const hay = `${t.id} ${t.title} ${t.axis} ${t.deliverable} ${t.details} ${t.owner}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Render KPI & Workload Bar
+    function renderStatsAndWorkload() {
+      const allTasks = Array.from(tasksMap.values());
+      const total = allTasks.length;
+      const notStarted = allTasks.filter(t => t.status === "لم تبدأ").length;
+      const inProgress = allTasks.filter(t => t.status === "قيد التنفيذ").length;
+      const completed = allTasks.filter(t => t.status === "مكتملة").length;
+      const avgPct = Math.round(allTasks.reduce((acc, t) => acc + (Number(t.pct) || 0), 0) / total);
+
+      document.getElementById("stat-overall-pct").textContent = `${avgPct}%`;
+      document.getElementById("stat-overall-bar").style.width = `${avgPct}%`;
+      document.getElementById("stat-total-label").textContent = `من إجمالي ${total} مهمة (${completed} مكتملة)`;
+      document.getElementById("stat-not-started").textContent = notStarted;
+      document.getElementById("stat-in-progress").textContent = inProgress;
+      document.getElementById("stat-completed").textContent = completed;
+
+      // Update "الكل (120)" button style
+      const allBtn = document.getElementById("btn-owner-all");
+      if (filters.owner === "الكل") {
+        allBtn.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-tu-navy text-white shadow-sm transition cursor-pointer";
+      } else {
+        allBtn.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer";
+      }
+
+      // Render 3 Balanced Employee Cards
+      const container = document.getElementById("team-cards-container");
+      container.innerHTML = TEAM_META.map(emp => {
+        const empTasks = allTasks.filter(t => t.owner === emp.name);
+        const empCompleted = empTasks.filter(t => t.status === "مكتملة").length;
+        const empAvgPct = empTasks.length
+          ? Math.round(empTasks.reduce((acc, t) => acc + (Number(t.pct) || 0), 0) / empTasks.length)
+          : 0;
+        const isSelected = filters.owner === emp.name;
+
+        return `
+          <button onclick="selectOwnerFilter('${emp.name}')"
+            class="text-right rounded-2xl p-3 border transition-all cursor-pointer flex flex-col justify-between ${
+              isSelected
+                ? 'ring-2 ring-tu-blue bg-blue-50/60 border-tu-blue shadow-sm'
+                : `bg-slate-50/70 hover:bg-white ${emp.borderCol}`
+            }">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-xl ${emp.badgeBg} text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                    ${emp.name.charAt(0)}
+                  </span>
+                  <span class="text-xs sm:text-sm font-extrabold text-tu-navy truncate">${emp.name}</span>
+                </div>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 shrink-0">
+                  ${empTasks.length} مهمة
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-1">${emp.role}</p>
+            </div>
+
+            <div class="mt-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                <span class="text-slate-500">مكتمل: ${empCompleted}/${empTasks.length}</span>
+                <span style="color: ${emp.color}">${empAvgPct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${empAvgPct}%; background-color: ${emp.color}"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getOwnerStyle(ownerName) {
+      return TEAM_META.find(m => m.name === ownerName) || TEAM_META[0];
+    }
+
+    // Build single Task Card HTML
+    function buildTaskCardHTML(task, compact = false) {
+      const emp = getOwnerStyle(task.owner);
+      const totalChecks = task.checklist.length;
+      const doneChecks = task.checklist.filter(c => c.done).length;
+      const checkPct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+      const priorityBadge = task.priority === "عالية"
+        ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">عالية</span>`
+        : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">متوسطة</span>`;
+
+      const typeBadge = task.type === "مبادرة"
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-tu-blue border border-indigo-200/70">مبادرة رئيسية</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-50 text-tu-emerald border border-teal-200/70">نشاط دوري</span>`;
+
+      const statusBarColor = task.status === "مكتملة"
+        ? "bg-tu-emerald"
+        : task.status === "قيد التنفيذ"
+          ? "bg-tu-cyan"
+          : "bg-slate-300";
+
+      return `
+        <article
+          draggable="true"
+          ondragstart="handleDragStart(event, '${task.id}')"
+          ondragend="handleDragEnd(event)"
+          onclick="openTaskModal('${task.id}')"
+          class="group bg-white rounded-2xl p-3.5 border border-slate-200/90 hover:border-tu-blue/60 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-2.5 select-none">
+
+          <!-- Top Badges -->
+          <div>
+            <div class="flex items-center justify-between gap-1.5 flex-wrap mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-tu-navy text-white">${task.id}</span>
+                ${typeBadge}
+              </div>
+              ${priorityBadge}
+            </div>
+
+            <!-- Axis Tag -->
+            <div class="text-[11px] font-bold text-slate-400 mb-0.5">${task.axis}</div>
+
+            <!-- Task Title -->
+            <h4 class="text-xs sm:text-sm font-extrabold text-tu-navy group-hover:text-tu-blue transition leading-snug">
+              ${task.title}
+            </h4>
+
+            ${!compact ? `<p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">${task.details}</p>` : ''}
+          </div>
+
+          <!-- Deliverable & Checklist Mini Bar -->
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold text-slate-600 truncate" title="${task.deliverable}">
+                المخرج: <span class="text-tu-navy">${task.deliverable}</span>
+              </span>
+              <span class="font-mono font-extrabold ${doneChecks === totalChecks && totalChecks > 0 ? 'text-tu-emerald' : 'text-tu-blue'} shrink-0">
+                ✓ ${doneChecks}/${totalChecks}
+              </span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${statusBarColor} transition-all duration-300 rounded-full" style="width: ${Math.max(task.pct, checkPct)}%"></div>
+            </div>
+          </div>
+
+          <!-- Footer: Owner, Due Date, Quick Status Actions -->
+          <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-5 h-5 rounded-md ${emp.badgeBg} text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                ${emp.name.charAt(0)}
+              </span>
+              <span class="text-[11px] font-bold text-slate-700 truncate">${emp.short}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                ${task.month} (${task.quarter})
+              </span>
+              <span class="font-mono text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded" title="تاريخ الاستحقاق">
+                ${task.due.slice(5)}
+              </span>
+            </div>
+          </div>
+
+          <!-- One-Click Quick Status Buttons -->
+          <div class="flex items-center justify-between gap-1 pt-1" onclick="event.stopPropagation()">
+            <span class="text-[10px] font-extrabold text-slate-400">الإنجاز: ${task.pct}%</span>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200/70">
+              <button type="button" onclick="quickSetStatus('${task.id}', 'لم تبدأ')" title="لم تبدأ"
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold transition cursor-pointer ${task.status === 'لم تبدأ' ? 'bg-slate-700 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800'}">
+                لم تبدأ
+              </button>
+              <button type="button" onclick="quickSetStatus('${task.id}', 'قيد التنفيذ')" title="قيد التنفيذ"
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold transition cursor-pointer ${task.status === 'قيد التنفيذ' ? 'bg-tu-cyan text-white shadow-2xs' : 'text-slate-500 hover:text-tu-cyan'}">
+                تنفيذ
+              </button>
+              <button type="button" onclick="quickSetStatus('${task.id}', 'مكتملة')" title="مكتملة"
+                class="px-2 py-0.5 rounded-md text-[10px] font-bold transition cursor-pointer ${task.status === 'مكتملة' ? 'bg-tu-emerald text-white shadow-2xs' : 'text-slate-500 hover:text-tu-emerald'}">
+                مكتملة
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Render Main Board (Kanban Status OR Monthly Columns)
+    function renderBoard() {
+      const viewport = document.getElementById("board-viewport");
+      const filtered = getFilteredTasks();
+      document.getElementById("filtered-count-label").textContent = `يعرض ${filtered.length} مهمة من أصل ${tasksMap.size}`;
+
+      if (currentView === "status") {
+        const columns = [
+          {
+            key: "لم تبدأ",
+            title: "لم تبدأ (Not Started)",
+            accent: "border-t-4 border-slate-500",
+            badgeBg: "bg-slate-200 text-slate-800",
+            icon: `<span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>`
+          },
+          {
+            key: "قيد التنفيذ",
+            title: "قيد التنفيذ (In Progress)",
+            accent: "border-t-4 border-tu-cyan",
+            badgeBg: "bg-cyan-100 text-cyan-900",
+            icon: `<span class="w-2.5 h-2.5 rounded-full bg-tu-cyan animate-pulse"></span>`
+          },
+          {
+            key: "مكتملة",
+            title: "مكتملة (Completed)",
+            accent: "border-t-4 border-tu-emerald",
+            badgeBg: "bg-emerald-100 text-emerald-900",
+            icon: `<span class="w-2.5 h-2.5 rounded-full bg-tu-emerald"></span>`
+          }
+        ];
+
+        viewport.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+            ${columns.map(col => {
+              const colTasks = filtered.filter(t => t.status === col.key);
+              return `
+                <div
+                  ondragover="handleDragOver(event)"
+                  ondragleave="handleDragLeave(event)"
+                  ondrop="handleDropStatus(event, '${col.key}')"
+                  class="bg-slate-100/90 rounded-2xl border border-slate-200/90 ${col.accent} flex flex-col max-h-[75vh] transition-colors">
+
+                  <!-- Column Header -->
+                  <div class="p-3.5 bg-white/80 backdrop-blur-xs rounded-t-xl border-b border-slate-200/80 flex items-center justify-between sticky top-0 z-10">
+                    <div class="flex items-center gap-2">
+                      ${col.icon}
+                      <h3 class="text-sm font-extrabold text-tu-navy">${col.title}</h3>
+                    </div>
+                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${col.badgeBg}">
+                      ${colTasks.length}
+                    </span>
+                  </div>
+
+                  <!-- Cards List -->
+                  <div class="p-3 space-y-3 overflow-y-auto custom-scroll flex-1 min-h-[240px]">
+                    ${colTasks.length > 0
+                      ? colTasks.map(t => buildTaskCardHTML(t, false)).join("")
+                      : `<div class="h-40 flex flex-col items-center justify-center text-center text-slate-400 text-xs font-bold border-2 border-dashed border-slate-200 rounded-2xl p-4">
+                          <span>لا توجد مهام في هذه القائمة</span>
+                          <span class="text-[11px] font-normal mt-1">اسحب أي بطاقة وأفلتها هنا لنقلها</span>
+                        </div>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        // Monthly 12 Columns View
+        viewport.innerHTML = `
+          <div class="flex gap-4 overflow-x-auto pb-4 custom-scroll items-start">
+            ${MONTHS_ORDER.map(m => {
+              const mTasks = filtered.filter(t => t.monthNum === m.num);
+              const mCompleted = mTasks.filter(t => t.status === "مكتملة").length;
+              const mPct = mTasks.length
+                ? Math.round(mTasks.reduce((acc, t) => acc + (Number(t.pct) || 0), 0) / mTasks.length)
+                : 0;
+
+              return `
+                <div class="w-[310px] sm:w-[330px] shrink-0 bg-slate-100/90 rounded-2xl border border-slate-200/90 border-t-4 border-tu-blue flex flex-col max-h-[75vh]">
+                  <!-- Month Column Header -->
+                  <div class="p-3.5 bg-white rounded-t-xl border-b border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-tu-blue text-white text-xs font-extrabold flex items-center justify-center">${m.num}</span>
+                        <h3 class="text-sm font-extrabold text-tu-navy">${m.name} 2027</h3>
+                      </div>
+                      <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-tu-blue border border-blue-200">
+                        ${m.quarter} • ${mTasks.length} مهام
+                      </span>
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                        <span>مكتمل: ${mCompleted}/${mTasks.length}</span>
+                        <span class="text-tu-emerald">${mPct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-tu-emerald rounded-full transition-all" style="width: ${mPct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Month Cards -->
+                  <div class="p-3 space-y-3 overflow-y-auto custom-scroll flex-1 min-h-[220px]">
+                    ${mTasks.length > 0
+                      ? mTasks.map(t => buildTaskCardHTML(t, true)).join("")
+                      : `<div class="h-32 flex items-center justify-center text-center text-slate-400 text-xs font-bold border-2 border-dashed border-slate-200 rounded-2xl p-3">
+                          لا توجد مهام مطابقة للفلتر في ${m.name}
+                        </div>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      renderStatsAndWorkload();
+      renderBoard();
+    }
+
+    // Drag and Drop Handlers
+    window.handleDragStart = function(e, taskId) {
+      draggedTaskId = taskId;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", taskId);
+      setTimeout(() => {
+        if (e.target) e.target.classList.add("dragging-card");
+      }, 0);
+    };
+
+    window.handleDragEnd = function(e) {
+      if (e.target) e.target.classList.remove("dragging-card");
+      document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+    };
+
+    window.handleDragOver = function(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      e.currentTarget.classList.add("drag-over");
+    };
+
+    window.handleDragLeave = function(e) {
+      e.currentTarget.classList.remove("drag-over");
+    };
+
+    window.handleDropStatus = async function(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const taskId = e.dataTransfer.getData("text/plain") || draggedTaskId;
+      if (!taskId || !tasksMap.has(taskId)) return;
+      await window.quickSetStatus(taskId, newStatus);
+      draggedTaskId = null;
+    };
+
+    // Quick One-Click Status Update
+    window.quickSetStatus = async function(taskId, newStatus) {
+      const task = tasksMap.get(taskId);
+      if (!task) return;
+
+      let updatedPct = task.pct;
+      let updatedChecklist = [...task.checklist];
+
+      if (newStatus === "مكتملة") {
+        updatedPct = 100;
+        updatedChecklist = updatedChecklist.map(c => ({ ...c, done: true }));
+      } else if (newStatus === "لم تبدأ") {
+        updatedPct = 0;
+        updatedChecklist = updatedChecklist.map(c => ({ ...c, done: false }));
+      } else if (newStatus === "قيد التنفيذ" && (task.pct === 0 || task.pct === 100)) {
+        updatedPct = 35;
+      }
+
+      const updatedTask = {
+        ...task,
+        status: newStatus,
+        pct: updatedPct,
+        checklist: updatedChecklist
+      };
+
+      await persistTaskUpdate(updatedTask);
+      showToast(`تم تحديث ${task.id} إلى "${newStatus}" (${updatedPct}%)`);
+    };
+
+    // View & Filter Controls
+    window.setBoardView = function(view) {
+      currentView = view;
+      const btnStatus = document.getElementById("view-btn-status");
+      const btnMonth = document.getElementById("view-btn-month");
+
+      if (view === "status") {
+        btnStatus.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-tu-blue text-white shadow transition cursor-pointer";
+        btnMonth.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-tu-navy transition cursor-pointer";
+      } else {
+        btnMonth.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-tu-blue text-white shadow transition cursor-pointer";
+        btnStatus.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-tu-navy transition cursor-pointer";
+      }
+      renderBoard();
+    };
+
+    window.selectOwnerFilter = function(ownerName) {
+      filters.owner = ownerName;
+      document.getElementById("filter-owner").value = ownerName;
+      renderAll();
+    };
+
+    window.quickFilterStatus = function(statusName) {
+      if (currentView !== "status") {
+        window.setBoardView("status");
+      }
+      showToast(`عرض المهام في عمود "${statusName}"`);
+    };
+
+    window.applyFilters = function() {
+      filters.owner = document.getElementById("filter-owner").value;
+      filters.quarter = document.getElementById("filter-quarter").value;
+      filters.month = document.getElementById("filter-month").value;
+      filters.type = document.getElementById("filter-type").value;
+      filters.search = document.getElementById("filter-search").value;
+      renderAll();
+    };
+
+    window.resetAllFilters = function() {
+      filters = { owner: "الكل", quarter: "الكل", month: "الكل", type: "الكل", search: "" };
+      document.getElementById("filter-owner").value = "الكل";
+      document.getElementById("filter-quarter").value = "الكل";
+      document.getElementById("filter-month").value = "الكل";
+      document.getElementById("filter-type").value = "الكل";
+      document.getElementById("filter-search").value = "";
+      renderAll();
+      showToast("تمت إعادة ضبط جميع الفلاتر");
+    };
+
+    // Modal Logic
+    window.openTaskModal = function(taskId) {
+      const task = tasksMap.get(taskId);
+      if (!task) return;
+      activeModalTaskId = taskId;
+      modalDraftTask = JSON.parse(JSON.stringify(task));
+
+      document.getElementById("modal-task-id").textContent = modalDraftTask.id;
+      document.getElementById("modal-task-type").textContent = modalDraftTask.type === "مبادرة" ? "مبادرة رئيسية" : "نشاط دوري مستمر";
+      document.getElementById("modal-task-axis").textContent = modalDraftTask.axis;
+      document.getElementById("modal-task-title").textContent = modalDraftTask.title;
+      document.getElementById("modal-task-details").textContent = modalDraftTask.details;
+      document.getElementById("modal-task-owner").textContent = modalDraftTask.owner;
+      document.getElementById("modal-task-start").textContent = modalDraftTask.start;
+      document.getElementById("modal-task-due").textContent = modalDraftTask.due;
+      document.getElementById("modal-task-period").textContent = `${modalDraftTask.month} (${modalDraftTask.quarter}) • ${modalDraftTask.days} أيام`;
+      document.getElementById("modal-deliverable-name").textContent = modalDraftTask.deliverable;
+      document.getElementById("modal-evidence-input").value = modalDraftTask.evidence || "";
+      document.getElementById("modal-note-input").value = modalDraftTask.note || "";
+
+      const prioEl = document.getElementById("modal-task-priority");
+      prioEl.textContent = `أولوية ${modalDraftTask.priority}`;
+      prioEl.className = modalDraftTask.priority === "عالية"
+        ? "text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-500 text-white"
+        : "text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-400 text-tu-navy";
+
+      syncModalStatusAndSliderUI();
+      renderModalChecklist();
+
+      const modal = document.getElementById("task-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeTaskModal = function() {
+      const modal = document.getElementById("task-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeModalTaskId = null;
+      modalDraftTask = null;
+    };
+
+    function syncModalStatusAndSliderUI() {
+      if (!modalDraftTask) return;
+      document.getElementById("modal-pct-slider").value = modalDraftTask.pct;
+      document.getElementById("modal-pct-label").textContent = `${modalDraftTask.pct}%`;
+
+      const btnNot = document.getElementById("m-status-not");
+      const btnProg = document.getElementById("m-status-prog");
+      const btnDone = document.getElementById("m-status-done");
+
+      btnNot.className = modalDraftTask.status === "لم تبدأ"
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white shadow-xs transition cursor-pointer"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+
+      btnProg.className = modalDraftTask.status === "قيد التنفيذ"
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-tu-cyan text-white shadow-xs transition cursor-pointer"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+
+      btnDone.className = modalDraftTask.status === "مكتملة"
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-tu-emerald text-white shadow-xs transition cursor-pointer"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+    }
+
+    window.setModalStatus = function(status) {
+      if (!modalDraftTask) return;
+      modalDraftTask.status = status;
+      if (status === "مكتملة") {
+        modalDraftTask.pct = 100;
+        modalDraftTask.checklist.forEach(c => c.done = true);
+      } else if (status === "لم تبدأ") {
+        modalDraftTask.pct = 0;
+        modalDraftTask.checklist.forEach(c => c.done = false);
+      } else if (status === "قيد التنفيذ" && (modalDraftTask.pct === 0 || modalDraftTask.pct === 100)) {
+        modalDraftTask.pct = 35;
+      }
+      syncModalStatusAndSliderUI();
+      renderModalChecklist();
+    };
+
+    window.onModalSliderChange = function(val) {
+      if (!modalDraftTask) return;
+      const pct = Number(val);
+      modalDraftTask.pct = pct;
+      if (pct === 100) {
+        modalDraftTask.status = "مكتملة";
+      } else if (pct === 0) {
+        modalDraftTask.status = "لم تبدأ";
+      } else {
+        modalDraftTask.status = "قيد التنفيذ";
+      }
+      syncModalStatusAndSliderUI();
+    };
+
+    function renderModalChecklist() {
+      if (!modalDraftTask) return;
+      const list = modalDraftTask.checklist;
+      const doneCount = list.filter(c => c.done).length;
+      document.getElementById("modal-checklist-badge").textContent = `${doneCount} / ${list.length}`;
+
+      const container = document.getElementById("modal-checklist-items");
+      container.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white border ${item.done ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-xl px-3 py-2.5 transition">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 select-none">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${idx})"
+              class="w-4 h-4 rounded accent-tu-emerald cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-semibold ${item.done ? 'line-through text-slate-400' : 'text-tu-navy'}">
+              ${item.text}
+            </span>
+          </label>
+          ${list.length > 1 ? `
+            <button type="button" onclick="removeChecklistItem(${idx})" title="حذف الخطوة" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          ` : ''}
+        </div>
+      `).join("");
+    }
+
+    window.toggleChecklistItem = function(idx) {
+      if (!modalDraftTask) return;
+      modalDraftTask.checklist[idx].done = !modalDraftTask.checklist[idx].done;
+
+      const total = modalDraftTask.checklist.length;
+      const done = modalDraftTask.checklist.filter(c => c.done).length;
+      const autoPct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      modalDraftTask.pct = autoPct;
+      if (autoPct === 100) {
+        modalDraftTask.status = "مكتملة";
+      } else if (autoPct === 0) {
+        modalDraftTask.status = "لم تبدأ";
+      } else {
+        modalDraftTask.status = "قيد التنفيذ";
+      }
+
+      syncModalStatusAndSliderUI();
+      renderModalChecklist();
+    };
+
+    window.addChecklistItem = function() {
+      if (!modalDraftTask) return;
+      const input = document.getElementById("new-checklist-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      modalDraftTask.checklist.push({
+        id: "c_" + Date.now(),
+        text,
+        done: false
+      });
+      input.value = "";
+
+      // Recalculate progress based on updated checklist count
+      const total = modalDraftTask.checklist.length;
+      const done = modalDraftTask.checklist.filter(c => c.done).length;
+      modalDraftTask.pct = Math.round((done / total) * 100);
+      if (modalDraftTask.pct === 100) modalDraftTask.status = "مكتملة";
+      else if (modalDraftTask.pct === 0) modalDraftTask.status = "لم تبدأ";
+      else modalDraftTask.status = "قيد التنفيذ";
+
+      syncModalStatusAndSliderUI();
+      renderModalChecklist();
+    };
+
+    window.removeChecklistItem = function(idx) {
+      if (!modalDraftTask || modalDraftTask.checklist.length <= 1) return;
+      modalDraftTask.checklist.splice(idx, 1);
+
+      const total = modalDraftTask.checklist.length;
+      const done = modalDraftTask.checklist.filter(c => c.done).length;
+      modalDraftTask.pct = Math.round((done / total) * 100);
+      if (modalDraftTask.pct === 100) modalDraftTask.status = "مكتملة";
+      else if (modalDraftTask.pct === 0) modalDraftTask.status = "لم تبدأ";
+      else modalDraftTask.status = "قيد التنفيذ";
+
+      syncModalStatusAndSliderUI();
+      renderModalChecklist();
+    };
+
+    window.saveModalChanges = async function() {
+      if (!modalDraftTask) return;
+      modalDraftTask.evidence = document.getElementById("modal-evidence-input").value.trim();
+      modalDraftTask.note = document.getElementById("modal-note-input").value.trim();
+
+      await persistTaskUpdate(modalDraftTask);
+      showToast(`تم حفظ تحديثات المهمة ${modalDraftTask.id} بنجاح`);
+      closeTaskModal();
+    };
+
+    // Export UTF-8 BOM CSV for Excel KPI & Quarterly Report Sync
+    window.exportCSV = function() {
+      const headers = [
+        "رقم المهمة",
+        "طبيعة النشاط",
+        "المحور",
+        "المهمة",
+        "الموظف المسؤول",
+        "الشهر",
+        "الربع",
+        "تاريخ البداية",
+        "تاريخ الاستحقاق",
+        "الحالة",
+        "نسبة الإنجاز (%)",
+        "المخرج المطلوب",
+        "اكتمال قائمة التحقق",
+        "رابط/مرجع الدليل",
+        "ملاحظات"
+      ];
+
+      const escapeCSV = (val) => {
+        const str = String(val ?? "").replace(/"/g, '""');
+        return `"${str}"`;
+      };
+
+      const rows = Array.from(tasksMap.values()).map(t => {
+        const doneChecks = t.checklist.filter(c => c.done).length;
+        const totalChecks = t.checklist.length;
+        return [
+          t.id,
+          t.type,
+          t.axis,
+          t.title,
+          t.owner,
+          t.month,
+          t.quarter,
+          t.start,
+          t.due,
+          t.status,
+          t.pct,
+          t.deliverable,
+          `${doneChecks}/${totalChecks}`,
+          t.evidence || "",
+          t.note || ""
+        ].map(escapeCSV).join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `مزامنة_الخطة_التشغيلية_2027_جامعة_طيبة_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("تم تصدير ملف المزامنة (CSV) بنجاح");
+    };
+
+    // Close modal on Escape key or backdrop click
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeModalTaskId) {
+        closeTaskModal();
+      }
+      if (e.key === "Escape") {
+        closeExcelSyncModal();
+      }
+    });
+    document.getElementById("task-modal").addEventListener("click", (e) => {
+      if (e.target.id === "task-modal") {
+        closeTaskModal();
+      }
+    });
+    document.getElementById("excel-sync-modal").addEventListener("click", (e) => {
+      if (e.target.id === "excel-sync-modal") {
+        closeExcelSyncModal();
+      }
+    });
+
+    // =========================================================
+    // Excel Live Sync & Direct Import Engine (SheetJS)
+    // =========================================================
+    function normalizeExcelCloudUrl(rawUrl) {
+      let url = (rawUrl || "").trim();
+      if (!url) return "";
+
+      // Extract src="..." if user pasted full <iframe ...> embed code
+      const iframeMatch = url.match(/src=["']([^"']+)["']/i);
+      if (iframeMatch && iframeMatch[1]) {
+        url = iframeMatch[1];
+      }
+
+      // Convert OneDrive personal embed URL to direct download URL
+      if (url.includes("onedrive.live.com/embed")) {
+        url = url.replace("onedrive.live.com/embed", "onedrive.live.com/download");
+      } else if (url.includes("1drv.ms/")) {
+        // Append download=1 hint if short link
+        url += (url.includes("?") ? "&" : "?") + "download=1";
+      } else if (url.includes("sharepoint.com") && !url.includes("download=1") && !url.includes("output=csv")) {
+        url += (url.includes("?") ? "&" : "?") + "download=1";
+      }
+
+      return url;
+    }
+
+    function updateExcelSyncUIState(lastSyncLabel = null) {
+      const pill = document.getElementById("excel-sync-pill");
+      const quickBtn = document.getElementById("quick-sync-now-btn");
+
+      if (savedExcelUrl) {
+        quickBtn.classList.remove("hidden");
+        quickBtn.classList.add("inline-flex");
+        const timeText = lastSyncLabel || new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-300"></span> مرتبط بالإكسل • آخر مزامنة: ${timeText}`;
+        pill.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/25 text-cyan-100 border border-cyan-300/40";
+      } else {
+        quickBtn.classList.add("hidden");
+        quickBtn.classList.remove("inline-flex");
+        pill.innerHTML = `<span>جاهز للربط بملف الإكسل</span>`;
+        pill.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-blue-100 border border-white/20";
+      }
+    }
+
+    function startExcelAutoPolling() {
+      if (excelPollTimer) clearInterval(excelPollTimer);
+      if (savedExcelUrl && autoPollExcel) {
+        // Poll every 2 minutes (120,000 ms)
+        excelPollTimer = setInterval(() => {
+          fetchAndSyncFromExcelUrl(savedExcelUrl, true);
+        }, 120000);
+      }
+    }
+
+    window.openExcelSyncModal = function() {
+      document.getElementById("excel-cloud-url-input").value = savedExcelUrl;
+      document.getElementById("excel-auto-poll-checkbox").checked = autoPollExcel;
+      const fb = document.getElementById("sync-feedback-box");
+      fb.classList.add("hidden");
+      const modal = document.getElementById("excel-sync-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeExcelSyncModal = function() {
+      const modal = document.getElementById("excel-sync-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.switchSyncTab = function(tab) {
+      const tabCloud = document.getElementById("sync-tab-cloud");
+      const tabFile = document.getElementById("sync-tab-file");
+      const panelCloud = document.getElementById("sync-panel-cloud");
+      const panelFile = document.getElementById("sync-panel-file");
+
+      if (tab === "cloud") {
+        tabCloud.className = "px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-t-xl border-t border-x border-slate-200 bg-white text-tu-blue -mb-px cursor-pointer";
+        tabFile.className = "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl text-slate-500 hover:text-tu-navy cursor-pointer";
+        panelCloud.classList.remove("hidden");
+        panelFile.classList.add("hidden");
+      } else {
+        tabFile.className = "px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-t-xl border-t border-x border-slate-200 bg-white text-tu-blue -mb-px cursor-pointer";
+        tabCloud.className = "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl text-slate-500 hover:text-tu-navy cursor-pointer";
+        panelFile.classList.remove("hidden");
+        panelCloud.classList.add("hidden");
+      }
+    };
+
+    function showSyncModalFeedback(msg, isError = false) {
+      const fb = document.getElementById("sync-feedback-box");
+      fb.textContent = msg;
+      fb.className = isError
+        ? "rounded-xl p-3 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"
+        : "rounded-xl p-3 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+      fb.classList.remove("hidden");
+    }
+
+    window.saveAndSyncCloudExcel = async function() {
+      const rawInput = document.getElementById("excel-cloud-url-input").value;
+      const normalized = normalizeExcelCloudUrl(rawInput);
+      autoPollExcel = document.getElementById("excel-auto-poll-checkbox").checked;
+      localStorage.setItem(EXCEL_POLL_STORAGE_KEY, String(autoPollExcel));
+
+      if (!normalized) {
+        showSyncModalFeedback("يرجى إدخال رابط ملف الإكسل السحابي أولاً.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-and-sync");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+
+      try {
+        const count = await fetchAndSyncFromExcelUrl(normalized, false);
+        savedExcelUrl = normalized;
+        localStorage.setItem(EXCEL_URL_STORAGE_KEY, savedExcelUrl);
+
+        // Save sync URL in Firestore so the whole team inherits it automatically
+        if (isCloudConnected && db && currentUser) {
+          const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bcp_settings_2027', 'excel_sync');
+          await setDoc(settingsDocRef, {
+            url: savedExcelUrl,
+            updatedAt: new Date().toISOString(),
+            updatedBy: currentUser.uid
+          }, { merge: true });
+        }
+
+        updateExcelSyncUIState();
+        startExcelAutoPolling();
+        showSyncModalFeedback(`تم الربط ومزامنة ${count} مهمة بنجاح من ملف الإكسل!`);
+        showToast(`تمت مزامنة ${count} مهمة من ملف الإكسل السحابي`);
+      } catch (err) {
+        console.error("Excel sync error:", err);
+        showSyncModalFeedback(`تعذر قراءة الرابط مباشرة (${err.message}). تأكد أن الملف مشارك بصلاحية العرض للعامة أو استخدم تبويب "الاستيراد المباشر من ملف (.xlsx)".`, true);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    };
+
+    window.clearSavedCloudSync = async function() {
+      savedExcelUrl = "";
+      localStorage.removeItem(EXCEL_URL_STORAGE_KEY);
+      document.getElementById("excel-cloud-url-input").value = "";
+      if (excelPollTimer) clearInterval(excelPollTimer);
+      updateExcelSyncUIState();
+
+      if (isCloudConnected && db && currentUser) {
+        try {
+          const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bcp_settings_2027', 'excel_sync');
+          await setDoc(settingsDocRef, { url: "", updatedAt: new Date().toISOString() }, { merge: true });
+        } catch (e) {}
+      }
+      showSyncModalFeedback("تم إلغاء الربط السحابي.");
+    };
+
+    window.triggerManualExcelSync = async function() {
+      if (!savedExcelUrl) {
+        openExcelSyncModal();
+        return;
+      }
+      const icon = document.getElementById("quick-sync-icon");
+      if (icon) icon.classList.add("animate-spin");
+      try {
+        const count = await fetchAndSyncFromExcelUrl(savedExcelUrl, false);
+        updateExcelSyncUIState();
+        showToast(`تم تحديث ${count} مهمة من ملف الإكسل الآن`);
+      } catch (err) {
+        showToast("تعذر الوصول لرابط الإكسل — تحقق من الصلاحيات", "amber");
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+      }
+    };
+
+    async function fetchAndSyncFromExcelUrl(url, silent = false) {
+      if (typeof XLSX === 'undefined') {
+        throw new Error("مكتبة قراءة الإكسل غير محملة");
+      }
+      // Cache-busting query param so OneDrive/Google always returns fresh edits
+      const bustUrl = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
+      const response = await fetch(bustUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+      const updatedCount = await applyWorkbookToBoard(workbook);
+      updateExcelSyncUIState();
+      return updatedCount;
+    }
+
+    window.handleLocalExcelFileUpload = async function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: "array" });
+        const updatedCount = await applyWorkbookToBoard(workbook);
+        updateExcelSyncUIState(`ملف محلي (${new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })})`);
+        showToast(`تم استيراد ومزامنة ${updatedCount} مهمة من "${file.name}"`);
+        closeExcelSyncModal();
+      } catch (err) {
+        console.error("Local file parse error:", err);
+        showToast("تعذر قراءة ملف الإكسل المختار", "amber");
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    function parseExcelPercent(rawVal) {
+      if (rawVal === null || rawVal === undefined || rawVal === "") return null;
+      if (typeof rawVal === "number") {
+        // Excel stores 50% as 0.50, or user might type 50
+        return rawVal <= 1 ? Math.round(rawVal * 100) : Math.round(Math.min(100, Math.max(0, rawVal)));
+      }
+      const cleaned = String(rawVal).replace("%", "").trim();
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return null;
+      return num <= 1 && String(rawVal).indexOf("%") === -1 ? Math.round(num * 100) : Math.round(Math.min(100, Math.max(0, num)));
+    }
+
+    function normalizeExcelDate(rawDate) {
+      if (!rawDate) return null;
+      if (typeof rawDate === "number" && typeof XLSX !== "undefined" && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(rawDate);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          return `${parsed.y}-${String(parsed.m).padStart(2, "0")}-${String(parsed.d).padStart(2, "0")}`;
+        }
+      }
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      return null;
+    }
+
+    async function applyWorkbookToBoard(workbook) {
+      // Prefer 'المهام بالتواريخ' sheet, fallback to first sheet
+      const targetSheetName = workbook.SheetNames.includes("المهام بالتواريخ")
+        ? "المهام بالتواريخ"
+        : workbook.SheetNames[0];
+      const sheet = workbook.Sheets[targetSheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+      // Find header row containing 'رقم المهمة'
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 25); i++) {
+        if (rows[i].some(cell => String(cell).includes("رقم المهمة"))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) {
+        throw new Error("لم يتم العثور على عمود 'رقم المهمة' داخل الورقة");
+      }
+
+      const headers = rows[headerIdx].map(h => String(h).trim());
+      const colId = headers.findIndex(h => h.includes("رقم المهمة"));
+      const colOwner = headers.findIndex(h => h.includes("الموظف"));
+      const colDue = headers.findIndex(h => h.includes("الاستحقاق") || h.includes("النهاية"));
+      const colPct = headers.findIndex(h => h.includes("نسبة الإنجاز"));
+      const colStatus = headers.findIndex(h => h === "الحالة" || h.includes("حالة"));
+      const colEvidence = headers.findIndex(h => h.includes("الدليل") || h.includes("مرجع"));
+      const colNote = headers.findIndex(h => h.includes("ملاحظات"));
+
+      let updatedCount = 0;
+      const changedTasks = [];
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const taskId = String(row[colId] || "").trim().toUpperCase();
+        if (!taskId || !tasksMap.has(taskId)) continue;
+
+        const existing = tasksMap.get(taskId);
+        let newPct = colPct !== -1 ? parseExcelPercent(row[colPct]) : null;
+        let newStatus = colStatus !== -1 ? String(row[colStatus] || "").trim() : "";
+        const newOwner = colOwner !== -1 ? String(row[colOwner] || "").trim() : "";
+        const newDue = colDue !== -1 ? normalizeExcelDate(row[colDue]) : null;
+        const newEvidence = colEvidence !== -1 ? String(row[colEvidence] || "").trim() : existing.evidence;
+        const newNote = colNote !== -1 ? String(row[colNote] || "").trim() : existing.note;
+
+        // Normalize status values
+        if (newStatus && !["لم تبدأ", "قيد التنفيذ", "مكتملة"].includes(newStatus)) {
+          if (newStatus.includes("مكتمل")) newStatus = "مكتملة";
+          else if (newStatus.includes("تنفيذ") || newStatus.includes("جاري")) newStatus = "قيد التنفيذ";
+          else newStatus = "لم تبدأ";
+        }
+
+        if (newPct === null) newPct = existing.pct;
+        if (!newStatus) {
+          newStatus = newPct === 100 ? "مكتملة" : newPct > 0 ? "قيد التنفيذ" : "لم تبدأ";
+        } else if (newStatus === "مكتملة" && newPct < 100) {
+          newPct = 100;
+        }
+
+        let updatedChecklist = [...existing.checklist];
+        if (newStatus === "مكتملة") {
+          updatedChecklist = updatedChecklist.map(c => ({ ...c, done: true }));
+        } else if (newStatus === "لم تبدأ" && newPct === 0) {
+          updatedChecklist = updatedChecklist.map(c => ({ ...c, done: false }));
+        }
+
+        const updatedTask = {
+          ...existing,
+          owner: newOwner || existing.owner,
+          due: newDue || existing.due,
+          pct: newPct,
+          status: newStatus,
+          evidence: newEvidence,
+          note: newNote,
+          checklist: updatedChecklist
+        };
+
+        tasksMap.set(taskId, updatedTask);
+        changedTasks.push(updatedTask);
+        updatedCount++;
+      }
+
+      renderAll();
+
+      // Batch push imported Excel state to Firestore so all team members see it immediately
+      if (isCloudConnected && db && currentUser && changedTasks.length > 0) {
+        try {
+          const batch = writeBatch(db);
+          changedTasks.forEach(t => {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bcp_tasks_2027', t.id);
+            batch.set(docRef, {
+              id: t.id,
+              owner: t.owner,
+              due: t.due,
+              status: t.status,
+              pct: t.pct,
+              note: t.note || "",
+              evidence: t.evidence || "",
+              checklist: t.checklist,
+              updatedAt: new Date().toISOString(),
+              updatedBy: currentUser.uid
+            }, { merge: true });
+          });
+          await batch.commit();
+        } catch (err) {
+          console.warn("Batch Firestore sync warning:", err);
+        }
+      }
+
+      return updatedCount;
+    }
+
+    // Boot application
+    renderAll();
+    updateExcelSyncUIState();
+    initFirebase().then(() => {
+      if (savedExcelUrl) {
+        fetchAndSyncFromExcelUrl(savedExcelUrl, true).catch(() => {});
+        startExcelAutoPolling();
+      }
+    });
+  </script>
+</body>
+</html>

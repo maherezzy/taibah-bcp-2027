@@ -40,16 +40,17 @@
   <header class="bg-gradient-to-l from-[#4056e3] via-[#2b74c7] to-[#0a8e6e] text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="bg-white p-2 rounded-xl shadow-sm flex items-center justify-center">
-          <!-- شعار جامعة طيبة الرمزي -->
-          <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none">
+        <div class="bg-white px-3 py-2 rounded-xl shadow-sm flex items-center justify-center min-h-[54px]">
+          <img id="customLogoImg" src="شعار الجامعة أفقي ملون عربي_إنجليزي PNG.png" alt="شعار جامعة طيبة" class="h-10 sm:h-11 w-auto object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('defaultLogoSvg').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('defaultLogoSvg').classList.remove('hidden');" />
+          <!-- شعار جامعة طيبة الافتراضي -->
+          <svg id="defaultLogoSvg" class="w-10 h-10" viewBox="0 0 64 64" fill="none">
             <path d="M32 6C18 18 10 34 14 50C26 56 44 54 52 42C56 28 46 14 32 6Z" stroke="#4056e3" stroke-width="3.5"/>
             <path d="M32 14C22 23 16 35 19 46C28 50 40 48 46 39C49 29 42 19 32 14Z" stroke="#00aeda" stroke-width="3"/>
             <path d="M32 22C26 28 22 36 24 42C30 45 37 43 41 37C43 31 38 25 32 22Z" stroke="#0a8e6e" stroke-width="3"/>
           </svg>
         </div>
         <div>
-          <span class="text-xs font-semibold tracking-wide bg-white/20 px-2.5 py-0.5 rounded-full">جامعة طيبة • إدارة استمرارية الأعمال التقنية</span>
+          <span class="text-xs font-semibold tracking-wide bg-white/20 px-2.5 py-0.5 rounded-full">جامعة طيبة • قسم استمرارية الأعمال التقنية</span>
           <h1 class="text-xl sm:text-2xl font-extrabold mt-1">لوحة متابعة الخطة التشغيلية لاستمرارية الأعمال 2027م</h1>
         </div>
       </div>
@@ -59,6 +60,12 @@
           <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
           <span id="syncStatusText">جاهز للمزامنة مع OneDrive / GitHub</span>
         </span>
+
+        <label class="bg-white/20 hover:bg-white/30 border border-white/40 text-white font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow cursor-pointer transition flex items-center gap-1.5" title="اختر صورة شعار جامعة طيبة من جهازك">
+          <span>🖼️</span>
+          <span>تغيير الشعار</span>
+          <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+        </label>
 
         <button onclick="syncFromRepoJson(true)" class="bg-white text-[#4056e3] hover:bg-slate-100 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
           <span>🔄</span>
@@ -285,6 +292,7 @@
 
   <script>
     const STORAGE_KEY = "taibah_bcp_2027_board_v7";
+    const LOGO_STORAGE_KEY = "taibah_bcp_2027_custom_logo";
     const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
     const EMPLOYEES = [
@@ -835,7 +843,42 @@
       window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
     }
 
+    // رفع وتثبيت شعار جامعة طيبة من الجهاز مباشرة
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        applyCustomLogo(dataUrl);
+        try {
+          localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+        } catch (err) {}
+        showToast("تم تحديث شعار جامعة طيبة في الترويسة بنجاح!");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function applyCustomLogo(src) {
+      const img = document.getElementById("customLogoImg");
+      const svg = document.getElementById("defaultLogoSvg");
+      if (img && src) {
+        img.src = src;
+        img.classList.remove("hidden");
+        if (svg) svg.classList.add("hidden");
+      }
+    }
+
+    function loadSavedLogo() {
+      try {
+        const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+        if (savedLogo) applyCustomLogo(savedLogo);
+      } catch (e) {}
+    }
+
     // التشغيل الأولي والمزامنة الدورية كل 30 ثانية
+    loadSavedLogo();
     loadTasks();
     renderAll();
     syncFromRepoJson(false);

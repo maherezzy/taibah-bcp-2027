@@ -9,6 +9,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    function handleLogoFallback(imgEl) {
+      if (imgEl) imgEl.classList.add("hidden");
+      var svgEl = document.getElementById("universityLogoSvg");
+      if (svgEl) {
+        svgEl.classList.remove("hidden");
+        svgEl.classList.add("flex");
+      }
+    }
+  </script>
   <style>
     body { font-family: 'Tajawal', sans-serif; }
     .card-hover { transition: all 0.2s ease; }
@@ -50,11 +60,6 @@
 
       <!-- أزرار التحكم والمزامنة -->
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="syncFromOneDriveDirect(true)" class="bg-white text-[#1e3a8a] hover:bg-slate-100 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
-          <span>🔄</span>
-          <span>مزامنة OneDrive الآن</span>
-        </button>
-
         <label class="bg-[#0a8e6e] hover:bg-[#08755a] border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow cursor-pointer transition flex items-center gap-1.5">
           <span>📥</span>
           <span>استيراد Excel</span>
@@ -71,15 +76,25 @@
           <span>📤</span>
           <span>تصدير CSV</span>
         </button>
+
+        <button onclick="openOneDriveLinkModal()" class="bg-sky-500/30 hover:bg-sky-500/45 border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+          <span>🔗</span>
+          <span>رابط OneDrive</span>
+        </button>
+
+        <a id="openOneDriveDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-white text-[#1e3a8a] hover:bg-blue-50 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+          <span>☁️</span>
+          <span>فتح ملف OneDrive</span>
+        </a>
       </div>
     </div>
 
-    <!-- شريط حالة المزامنة -->
+    <!-- شريط حالة البيانات -->
     <div class="bg-black/20 border-t border-white/10 text-xs px-4 py-1.5">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="syncStatusText">جاهز — مرتبط برابط OneDrive السحابي (مزامنة تلقائية كل 60 ثانية)</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="syncStatusText">جاهز — جميع التعديلات تُحفظ تلقائياً في المتصفح</span>
         </div>
         <div class="text-white/80">المرجع الرسمي المعتمد: ملف الخطة التشغيلية v5 (120 مهمة متوازنة)</div>
       </div>
@@ -239,510 +254,106 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة وحفظ رابط ملف OneDrive -->
+  <div id="oneDriveModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800">🔗 رابط ملف الخطة على OneDrive</h3>
+        <button onclick="closeOneDriveLinkModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        أضف رابط ملف الإكسل المعتمد على OneDrive ليظهر كمرجع سريع للفريق في ترويسة اللوحة.
+      </p>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الملف على OneDrive / SharePoint</label>
+        <input id="oneDriveUrlInput" type="url" dir="ltr" placeholder="https://taibahuniv-my.sharepoint.com/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <button onclick="clearOneDriveLink()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">حذف الرابط</button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeOneDriveLinkModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
+          <button onclick="saveOneDriveLink()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] hover:bg-[#172d6e] text-white shadow">حفظ الرابط</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- إشعار منبثق -->
   <div id="toastBox" class="fixed bottom-5 left-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl hidden z-50"></div>
 
   <script>
-    const ONEDRIVE_SHARE_URL = "https://taibahuniv-my.sharepoint.com/:x:/g/personal/tbcu_taibahu_edu_sa/IQD-F3W55dkXRqw1kjqWPfrhASeRwKPiSXyQS2qpSUuVCvU?e=qCHDjg";
     const STORAGE_KEY = "taibah_bcp_2027_board_v9";
     const LOGO_STORAGE_KEY = "taibah_bcp_2027_custom_logo";
-
-    const OWNERS = [
-      { name: "ليلى طالبي", role: "أخصائي استمرارية الأعمال التقنية", color: "bg-blue-600" },
-      { name: "عماد عبد الحميد غبان", role: "أخصائي استمرارية الأعمال التقنية", color: "bg-emerald-600" },
-      { name: "عبدالمجيد طلبه", role: "أخصائي استمرارية الأعمال التقنية", color: "bg-indigo-600" }
-    ];
-
-    const AXES_CATALOG = [
-      { axis: "حوكمة وسياسات استمرارية الأعمال", title: "مراجعة وتحديث سياسة وإطار عمل استمرارية الأعمال التقنية", deliverable: "وثيقة السياسة المعتمدة" },
-      { axis: "تحليل أثر الأعمال (BIA)", title: "تحديث مصفوفة الخدمات الحرجة وأهداف التعافي (RTO / RPO)", deliverable: "سجل تحليل أثر الأعمال" },
-      { axis: "تقييم المخاطر التقنية", title: "تقييم مخاطر البنية التحتية ومراكز البيانات والنسخ الاحتياطي", deliverable: "سجل المخاطر المحدث" },
-      { axis: "خطط التعافي من الكوارث (DRP)", title: "تحديث خطط التعافي للأنظمة الحرجة وقواعد البيانات", deliverable: "خطة التعافي الفنية" },
-      { axis: "التمارين والاختبارات المحاكية", title: "تنفيذ تمرين محاكاة واختبار جاهزية فرق الاستجابة", deliverable: "تقرير التمرين والدروس المستفادة" },
-      { axis: "التدريب والتوعية والامتثال", title: "تنفيذ ورش التوعية ومتابعة مؤشرات الأداء الربعية", deliverable: "تقرير الجاهزية والامتثال" }
-    ];
-
-    const MONTHS_META = [
-      { name: "يناير", q: "Q1" }, { name: "فبراير", q: "Q1" }, { name: "مارس", q: "Q1" },
-      { name: "أبريل", q: "Q2" }, { name: "مايو", q: "Q2" }, { name: "يونيو", q: "Q2" },
-      { name: "يوليو", q: "Q3" }, { name: "أغسطس", q: "Q3" }, { name: "سبتمبر", q: "Q3" },
-      { name: "أكتوبر", q: "Q4" }, { name: "نوفمبر", q: "Q4" }, { name: "ديسمبر", q: "Q4" }
-    ];
-
-    let tasks = [];
-    let activeModalTaskId = null;
-
-    function buildDefaultTasks() {
-      const list = [];
-      for (let i = 1; i <= 120; i++) {
-        const id = "T" + String(i).padStart(3, "0");
-        const ownerObj = OWNERS[(i - 1) % OWNERS.length];
-        const mObj = MONTHS_META[(i - 1) % MONTHS_META.length];
-        const axObj = AXES_CATALOG[(i - 1) % AXES_CATALOG.length];
-        list.push({
-          id: id,
-          axis: axObj.axis,
-          title: axObj.title + " (" + mObj.name + ")",
-          owner: ownerObj.name,
-          quarter: mObj.q,
-          month: mObj.name,
-          pct: 0,
-          status: "لم تبدأ",
-          deliverable: axObj.deliverable,
-          evidence: "",
-          checklist: [
-            { text: "إعداد المسودة الأولية ومراجعة المتطلبات", done: false },
-            { text: "مراجعة المخرج مع فريق القسم", done: false },
-            { text: "اعتماد المخرج ورفع الدليل في OneDrive", done: false }
-          ]
-        });
-      }
-      return list;
-    }
-
-    function loadTasks() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            tasks = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn("Storage read skipped:", e);
-      }
-      tasks = buildDefaultTasks();
-    }
-
-    function saveTasks() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (e) {
-        console.warn("Storage write skipped:", e);
-      }
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function() {
-        box.classList.add("hidden");
-      }, 4500);
-    }
-
-    function handleLogoFallback(img) {
-      img.classList.add("hidden");
-      const svgBox = document.getElementById("universityLogoSvg");
-      if (svgBox) {
-        svgBox.classList.remove("hidden");
-        svgBox.classList.add("flex");
-      }
-    }
-
-    function loadSavedLogo() {
-      try {
-        const dataUrl = localStorage.getItem(LOGO_STORAGE_KEY);
-        if (dataUrl) {
-          const img = document.getElementById("universityLogoImg");
-          const svgBox = document.getElementById("universityLogoSvg");
-          if (img) {
-            img.src = dataUrl;
-            img.classList.remove("hidden");
-          }
-          if (svgBox) {
-            svgBox.classList.add("hidden");
-          }
-        }
-      } catch (e) {
-        console.warn("Logo load skipped:", e);
-      }
-    }
-
-    function handleLogoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          localStorage.setItem(LOGO_STORAGE_KEY, e.target.result);
-          loadSavedLogo();
-          showToast("تم تحديث شعار الجامعة وحفظه بنجاح!");
-        } catch (err) {
-          showToast("تعذر حفظ الصورة في المتصفح.");
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function applyWorkbookBuffer(arrayBuffer) {
-      if (typeof XLSX === "undefined") return 0;
-      const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
-      const sheetName = workbook.SheetNames.indexOf("المهام بالتواريخ") !== -1 ? "المهام بالتواريخ" : workbook.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "" });
-
-      let headerIdx = -1;
-      for (let h = 0; h < rows.length; h++) {
-        if (rows[h].some(function(c) { return String(c).indexOf("رقم المهمة") !== -1 || String(c).indexOf("المهمة") !== -1; })) {
-          headerIdx = h;
-          break;
-        }
-      }
-      if (headerIdx === -1) return 0;
-
-      const headers = rows[headerIdx].map(function(col) { return String(col).trim(); });
-      const idxId = headers.findIndex(function(col) { return col.indexOf("رقم المهمة") !== -1; });
-      const idxTitle = headers.findIndex(function(col) { return col === "المهمة" || (col.indexOf("المهمة") !== -1 && col.indexOf("رقم") === -1); });
-      const idxOwner = headers.findIndex(function(col) { return col.indexOf("الموظف") !== -1 || col.indexOf("المسؤول") !== -1; });
-      const idxPct = headers.findIndex(function(col) { return col.indexOf("نسبة الإنجاز") !== -1 || col.indexOf("الإنجاز") !== -1; });
-      const idxStatus = headers.findIndex(function(col) { return col.indexOf("الحالة") !== -1; });
-      const idxEvid = headers.findIndex(function(col) { return col.indexOf("الدليل") !== -1; });
-
-      const map = new Map();
-      tasks.forEach(function(t) { map.set(t.id.toUpperCase(), t); });
-      let count = 0;
-
-      for (let r = headerIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        const id = idxId >= 0 ? String(row[idxId]).trim().toUpperCase() : "";
-        if (!id || id.indexOf("T") !== 0) continue;
-        const target = map.get(id);
-        if (!target) continue;
-
-        const rawPct = idxPct >= 0 ? row[idxPct] : 0;
-        let pct = 0;
-        if (typeof rawPct === "number") {
-          pct = (rawPct <= 1 && rawPct > 0) ? Math.round(rawPct * 100) : Math.round(rawPct);
-        } else {
-          pct = parseInt(String(rawPct).replace("%", ""), 10) || 0;
-        }
-        pct = Math.max(0, Math.min(100, pct));
-
-        const stText = idxStatus >= 0 ? String(row[idxStatus]).trim() : "";
-        let status = "لم تبدأ";
-        if (stText.indexOf("مكتمل") !== -1 || pct === 100) {
-          status = "مكتملة";
-        } else if (stText.indexOf("قيد") !== -1 || pct > 0) {
-          status = "قيد التنفيذ";
-        }
-
-        target.pct = pct;
-        target.status = status;
-        if (idxTitle >= 0 && row[idxTitle]) target.title = String(row[idxTitle]).trim();
-        if (idxOwner >= 0 && row[idxOwner]) target.owner = String(row[idxOwner]).trim();
-        if (idxEvid >= 0 && row[idxEvid]) target.evidence = String(row[idxEvid]).trim();
-        if (status === "مكتملة" && Array.isArray(target.checklist)) {
-          target.checklist.forEach(function(c) { c.done = true; });
-        }
-        count++;
-      }
-      return count;
-    }
-
-    async function syncFromOneDriveDirect(isManual) {
-      const manual = Boolean(isManual);
-      const baseDownloadUrl = ONEDRIVE_SHARE_URL.split("?")[0] + "?download=1&t=" + Date.now();
-      const candidates = [
-        baseDownloadUrl,
-        "https://corsproxy.io/?" + encodeURIComponent(baseDownloadUrl)
-      ];
-
-      for (let i = 0; i < candidates.length; i++) {
-        try {
-          const res = await fetch(candidates[i], { cache: "no-store" });
-          if (!res.ok) continue;
-          const buf = await res.arrayBuffer();
-          const sig = new Uint8Array(buf.slice(0, 2));
-          if (sig[0] === 0x50 && sig[1] === 0x4B) {
-            const updatedCount = applyWorkbookBuffer(buf);
-            if (updatedCount > 0) {
-              saveTasks();
-              renderAll();
-              const statusEl = document.getElementById("syncStatusText");
-              if (statusEl) {
-                statusEl.textContent = "متصل بـ OneDrive مباشرة (" + new Date().toLocaleTimeString("ar-SA") + ")";
-              }
-              if (manual) {
-                showToast("تم سحب وتحديث " + updatedCount + " مهمة مباشرة من OneDrive بنجاح!");
-              }
-              return true;
-            }
-          }
-        } catch (err) {
-          console.warn("OneDrive sync attempt skipped:", err);
-        }
-      }
-
-      const repoSynced = await syncFromRepoJson(false);
-      if (!repoSynced && manual) {
-        showToast("تعذر السحب المباشر من SharePoint بسبب قيود الصلاحيات؛ تأكد أن الرابط «أي شخص لديه الرابط» أو استخدم زر استيراد Excel.");
-      }
-      return repoSynced;
-    }
-
-    async function syncFromRepoJson(isManual) {
-      const manual = Boolean(isManual);
-      try {
-        const res = await fetch("./tasks.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return false;
-        const remoteData = await res.json();
-        if (!Array.isArray(remoteData) || remoteData.length === 0) return false;
-
-        const map = new Map();
-        tasks.forEach(function(t) { map.set(t.id.toUpperCase(), t); });
-        let updated = 0;
-
-        remoteData.forEach(function(item) {
-          const id = String(item.id || "").trim().toUpperCase();
-          const target = map.get(id);
-          if (target) {
-            const pct = Math.max(0, Math.min(100, Number(item.pct) || 0));
-            target.pct = pct;
-            if ((item.status && String(item.status).indexOf("مكتمل") !== -1) || pct === 100) {
-              target.status = "مكتملة";
-            } else if ((item.status && String(item.status).indexOf("قيد") !== -1) || pct > 0) {
-              target.status = "قيد التنفيذ";
-            } else {
-              target.status = "لم تبدأ";
-            }
-            if (item.owner) target.owner = String(item.owner).trim();
-            if (item.title) target.title = String(item.title).trim();
-            if (item.evidence !== undefined) target.evidence = String(item.evidence).trim();
-            updated++;
-          }
-        });
-
-        if (updated > 0) {
-          saveTasks();
-          renderAll();
-          const statusEl = document.getElementById("syncStatusText");
-          if (statusEl) {
-            statusEl.textContent = "متزامن تلقائياً (" + new Date().toLocaleTimeString("ar-SA") + ")";
-          }
-          if (manual) {
-            showToast("تم تحديث " + updated + " مهمة من ملف المزامنة السحابي بنجاح!");
-          }
-          return true;
-        }
-      } catch (e) {
-        console.warn("Repo JSON sync skipped:", e);
-      }
-      return false;
-    }
-
-    function handleExcelUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          if (typeof XLSX === "undefined") {
-            showToast("مكتبة قراءة الإكسل قيد التحميل، حاول مرة أخرى بعد ثوانٍ.");
-            return;
-          }
-          const count = applyWorkbookBuffer(e.target.result);
-          if (count === 0) {
-            showToast("تعذر العثور على جدول المهام داخل الملف.");
-            return;
-          }
-          saveTasks();
-          renderAll();
-          const statusEl = document.getElementById("syncStatusText");
-          if (statusEl) {
-            statusEl.textContent = "تم الاستيراد من الإكسل (" + new Date().toLocaleTimeString("ar-SA") + ")";
-          }
-          showToast("تم استيراد وتحديث " + count + " مهمة من ملف الإكسل بنجاح!");
-        } catch (err) {
-          showToast("حدث خطأ أثناء قراءة ملف الإكسل.");
-        }
-        event.target.value = "";
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function exportTasksCSV() {
-      const headers = ["رقم المهمة", "المحور", "المهمة", "الموظف المسؤول", "الربع", "الشهر", "نسبة الإنجاز", "الحالة", "رابط الدليل"];
-      const lines = [headers.join(",")];
-      tasks.forEach(function(t) {
-        const row = [t.id, t.axis, t.title, t.owner, t.quarter, t.month, t.pct + "%", t.status, t.evidence].map(function(val) {
-          return '"' + String(val || "").replace(/"/g, '""') + '"';
-        });
-        lines.push(row.join(","));
-      });
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "taibah_bcp_2027_progress.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function resetFilters() {
-      document.getElementById("filterOwner").value = "ALL";
-      document.getElementById("filterQuarter").value = "ALL";
-      document.getElementById("filterStatus").value = "ALL";
-      document.getElementById("searchInput").value = "";
-      renderAll();
-    }
-
-    function openTaskModal(id) {
-      const task = tasks.find(function(t) { return t.id === id; });
-      if (!task) return;
-      activeModalTaskId = id;
-      document.getElementById("modalTaskId").textContent = task.id;
-      document.getElementById("modalTaskTitle").textContent = task.title;
-      document.getElementById("modalOwner").textContent = task.owner;
-      document.getElementById("modalPeriod").textContent = task.quarter + " — " + task.month;
-      document.getElementById("modalAxis").textContent = task.axis;
-      document.getElementById("modalPctRange").value = task.pct;
-      document.getElementById("modalPctVal").textContent = task.pct + "%";
-      document.getElementById("modalEvidence").value = task.evidence || "";
-
-      const listEl = document.getElementById("modalChecklist");
-      listEl.innerHTML = "";
-      (task.checklist || []).forEach(function(item, idx) {
-        const label = document.createElement("label");
-        label.className = "flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-xs";
-        label.innerHTML = '<input type="checkbox" data-chk-idx="' + idx + '" ' + (item.done ? "checked" : "") + ' class="w-4 h-4 accent-[#0a8e6e]" />' +
-          '<span class="' + (item.done ? "line-through text-slate-400" : "text-slate-700 font-medium") + '">' + item.text + '</span>';
-        listEl.appendChild(label);
-      });
-
-      const modal = document.getElementById("taskModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function syncModalPct(val) {
-      document.getElementById("modalPctVal").textContent = val + "%";
-    }
-
-    function closeTaskModal() {
-      const modal = document.getElementById("taskModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      activeModalTaskId = null;
-    }
-
-    function saveTaskModal() {
-      if (!activeModalTaskId) return;
-      const task = tasks.find(function(t) { return t.id === activeModalTaskId; });
-      if (!task) return;
-
-      const pct = parseInt(document.getElementById("modalPctRange").value, 10) || 0;
-      task.pct = pct;
-      task.evidence = document.getElementById("modalEvidence").value.trim();
-
-      const checks = document.querySelectorAll("#modalChecklist input[type='checkbox']");
-      checks.forEach(function(chk) {
-        const idx = parseInt(chk.getAttribute("data-chk-idx"), 10);
-        if (task.checklist[idx]) task.checklist[idx].done = chk.checked;
-      });
-
-      if (pct === 100) {
-        task.status = "مكتملة";
-      } else if (pct > 0) {
-        task.status = "قيد التنفيذ";
-      } else {
-        task.status = "لم تبدأ";
-      }
-
-      saveTasks();
-      renderAll();
-      closeTaskModal();
-      showToast("تم حفظ تحديث المهمة " + task.id + " بنجاح.");
-    }
-
-    function createCardHTML(t) {
-      const barColor = t.pct === 100 ? "bg-emerald-500" : (t.pct > 0 ? "bg-amber-500" : "bg-slate-300");
-      return '<div onclick="openTaskModal(\'' + t.id + '\')" class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs card-hover cursor-pointer space-y-2.5">' +
-        '<div class="flex items-center justify-between gap-2">' +
-          '<span class="bg-slate-100 text-[#1e3a8a] text-[11px] font-extrabold px-2 py-0.5 rounded-md">' + t.id + '</span>' +
-          '<span class="text-[11px] font-bold text-slate-400">' + t.quarter + ' • ' + t.month + '</span>' +
-        '</div>' +
-        '<h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">' + t.title + '</h4>' +
-        '<div class="text-[11px] text-slate-500 flex items-center justify-between">' +
-          '<span>👤 ' + t.owner + '</span>' +
-          '<span class="font-extrabold text-slate-700">' + t.pct + '%</span>' +
-        '</div>' +
-        '<div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">' +
-          '<div class="' + barColor + ' h-full transition-all" style="width:' + t.pct + '%"></div>' +
-        '</div>' +
-      '</div>';
-    }
-
-    function renderAll() {
-      const total = tasks.length;
-      const done = tasks.filter(function(t) { return t.status === "مكتملة"; }).length;
-      const inProg = tasks.filter(function(t) { return t.status === "قيد التنفيذ"; }).length;
-      const notStarted = total - done - inProg;
-      const avg = total ? Math.round(tasks.reduce(function(acc, t) { return acc + t.pct; }, 0) / total) : 0;
-
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statDone").textContent = done;
-      document.getElementById("statInProgress").textContent = inProg;
-      document.getElementById("statNotStarted").textContent = notStarted;
-      document.getElementById("statAvgPct").textContent = avg + "%";
-      document.getElementById("statAvgBar").style.width = avg + "%";
-
-      // بطاقات الموظفين
-      const ownersGrid = document.getElementById("ownersGrid");
-      ownersGrid.innerHTML = OWNERS.map(function(o) {
-        const myTasks = tasks.filter(function(t) { return t.owner === o.name; });
-        const myDone = myTasks.filter(function(t) { return t.status === "مكتملة"; }).length;
-        const myAvg = myTasks.length ? Math.round(myTasks.reduce(function(acc, t) { return acc + t.pct; }, 0) / myTasks.length) : 0;
-        return '<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3">' +
-          '<div>' +
-            '<div class="font-extrabold text-sm text-slate-800">' + o.name + '</div>' +
-            '<div class="text-[11px] text-slate-400 mt-0.5">' + myTasks.length + ' مهمة • مكتمل: ' + myDone + '</div>' +
-            '<div class="w-36 bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">' +
-              '<div class="' + o.color + ' h-full" style="width:' + myAvg + '%"></div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="text-lg font-extrabold text-[#1e3a8a]">' + myAvg + '%</div>' +
-        '</div>';
-      }).join("");
-
-      // تصفية المهام
-      const fOwner = document.getElementById("filterOwner").value;
-      const fQuarter = document.getElementById("filterQuarter").value;
-      const fStatus = document.getElementById("filterStatus").value;
-      const qSearch = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const filtered = tasks.filter(function(t) {
-        if (fOwner !== "ALL" && t.owner !== fOwner) return false;
-        if (fQuarter !== "ALL" && t.quarter !== fQuarter) return false;
-        if (fStatus !== "ALL" && t.status !== fStatus) return false;
-        if (qSearch && t.id.toLowerCase().indexOf(qSearch) === -1 && t.title.toLowerCase().indexOf(qSearch) === -1) return false;
-        return true;
-      });
-
-      const listNotStarted = filtered.filter(function(t) { return t.status === "لم تبدأ"; });
-      const listInProg = filtered.filter(function(t) { return t.status === "قيد التنفيذ"; });
-      const listDone = filtered.filter(function(t) { return t.status === "مكتملة"; });
-
-      document.getElementById("colCountNotStarted").textContent = listNotStarted.length;
-      document.getElementById("colCountInProgress").textContent = listInProg.length;
-      document.getElementById("colCountDone").textContent = listDone.length;
-
-      document.getElementById("colNotStarted").innerHTML = listNotStarted.map(createCardHTML).join("");
+    const ONEDRIVE_LINK_KEY = "taibah_bcp_2027_onedrive_ref_url";
+// ... existing code ... -->
       document.getElementById("colInProgress").innerHTML = listInProg.map(createCardHTML).join("");
       document.getElementById("colDone").innerHTML = listDone.map(createCardHTML).join("");
     }
 
-    // التشغيل الأولي والمزامنة المباشرة من OneDrive كل 60 ثانية
+    function applyOneDriveLinkUI(url) {
+      var openBtn = document.getElementById("openOneDriveDirectBtn");
+      if (!openBtn) return;
+      if (url && url.trim()) {
+        openBtn.href = url.trim();
+        openBtn.classList.remove("hidden");
+        openBtn.classList.add("flex");
+      } else {
+        openBtn.href = "#";
+        openBtn.classList.add("hidden");
+        openBtn.classList.remove("flex");
+      }
+    }
+
+    function loadSavedOneDriveLink() {
+      try {
+        var saved = localStorage.getItem(ONEDRIVE_LINK_KEY) || "";
+        applyOneDriveLinkUI(saved);
+      } catch (e) {}
+    }
+
+    function openOneDriveLinkModal() {
+      var modal = document.getElementById("oneDriveModal");
+      var input = document.getElementById("oneDriveUrlInput");
+      try {
+        input.value = localStorage.getItem(ONEDRIVE_LINK_KEY) || "";
+      } catch (e) {
+        input.value = "";
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeOneDriveLinkModal() {
+      var modal = document.getElementById("oneDriveModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveOneDriveLink() {
+      var url = (document.getElementById("oneDriveUrlInput").value || "").trim();
+      try {
+        localStorage.setItem(ONEDRIVE_LINK_KEY, url);
+      } catch (e) {}
+      applyOneDriveLinkUI(url);
+      closeOneDriveLinkModal();
+      if (typeof showToast === "function") {
+        showToast(url ? "تم حفظ رابط OneDrive بنجاح" : "تم مسح الرابط");
+      }
+    }
+
+    function clearOneDriveLink() {
+      document.getElementById("oneDriveUrlInput").value = "";
+      saveOneDriveLink();
+    }
+
+    // التشغيل الأولي للوحة
     loadSavedLogo();
+    loadSavedOneDriveLink();
     loadTasks();
     renderAll();
-    syncFromOneDriveDirect(false);
-    setInterval(function() {
-      syncFromOneDriveDirect(false);
-    }, 60000);
   </script>
 </body>
 </html>

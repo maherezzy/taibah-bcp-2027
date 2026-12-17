@@ -3,884 +3,1193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة متابعة الخطة التشغيلية لاستمرارية الأعمال التقنية 2027م</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <title>لوحة مؤشرات الخطة التشغيلية لاستمرارية الأعمال التقنية 2027 | جامعة طيبة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <script>
-    function handleLogoFallback(imgEl) {
-      if (imgEl) imgEl.classList.add("hidden");
-      var svgEl = document.getElementById("universityLogoSvg");
-      if (svgEl) {
-        svgEl.classList.remove("hidden");
-        svgEl.classList.add("flex");
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    body { font-family: 'Tajawal', sans-serif; }
-    .card-hover { transition: all 0.2s ease; }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(30, 58, 138, 0.12); }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F2F2F2;
+      color: #111144;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(17, 17, 68, 0.06), 0 2px 6px -1px rgba(17, 17, 68, 0.04);
+    }
+    .progress-bar-fill {
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF !important; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- الترويسة الرئيسية -->
-  <header class="bg-gradient-to-l from-[#1e3a8a] via-[#2b4cb8] to-[#0a8e6e] text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+  <!-- الشريط العلوي -->
+  <header class="bg-[#111144] text-white sticky top-0 z-40 shadow-lg border-b-4 border-[#0A8E6E]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-4">
-        <div class="bg-white rounded-2xl px-3.5 py-2 shadow-md flex items-center justify-center shrink-0 min-h-[54px]">
-          <img id="universityLogoImg" src="شعار الجامعة أفقي ملون عربي_إنجليزي PNG.png" alt="شعار جامعة طيبة" class="h-10 sm:h-11 w-auto object-contain" onerror="handleLogoFallback(this)" />
-          <div id="universityLogoSvg" class="hidden items-center gap-2.5 text-[#1e3a8a]">
-            <svg width="36" height="36" viewBox="0 0 100 100" fill="none">
-              <polygon points="50,8 92,84 8,84" stroke="#00a8c6" stroke-width="5" fill="none" />
-              <polygon points="50,20 82,78 18,78" stroke="#3b5998" stroke-width="4" fill="none" />
-              <polygon points="50,32 72,72 28,72" stroke="#0a8e6e" stroke-width="3.5" fill="none" />
-            </svg>
-            <div class="leading-tight">
-              <div class="font-extrabold text-sm text-[#2b4cb8]">جامعة طيبة</div>
-              <div class="text-[10px] font-bold tracking-wider text-[#2b4cb8]">TAIBAH UNIVERSITY</div>
-            </div>
-          </div>
+        <div id="brandLogoWrapper" onclick="openLogoUpload()" title="انقر لتغيير شعار الجهة" class="h-16 sm:h-20 min-w-[160px] sm:min-w-[220px] max-w-[260px] px-3 py-1.5 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center shrink-0 shadow-md overflow-hidden cursor-pointer border border-white/25 hover:border-[#40E0D0] transition">
+          <img id="headerLogoImg" src="" alt="شعار جامعة طيبة" class="w-full h-full object-contain drop-shadow-[0_2px_6px_rgba(255,255,255,0.28)]" />
         </div>
         <div>
-          <span class="inline-block bg-white/15 text-white text-xs font-bold px-3 py-0.5 rounded-full mb-1">
-            جامعة طيبة • قسم استمرارية الأعمال التقنية
-          </span>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">
-            لوحة متابعة الخطة التشغيلية لاستمرارية الأعمال التقنية 2027م
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#0A8E6E] text-white">جامعة طيبة</span>
+            <span class="text-xs text-[#40E0D0] font-semibold">عمادة تقنية المعلومات والتحول الرقمي</span>
+          </div>
+          <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight mt-1">
+            لوحة مؤشرات الخطة التشغيلية لاستمرارية الأعمال التقنية 2027
           </h1>
         </div>
       </div>
 
-      <!-- أزرار التحكم والمزامنة -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="bg-[#0a8e6e] hover:bg-[#08755a] border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow cursor-pointer transition flex items-center gap-1.5">
+      <!-- أزرار التحكم -->
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button onclick="pickAndLinkExcelFile()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0A8E6E] hover:bg-[#08775c] text-white transition flex items-center gap-1.5 shadow cursor-pointer">
           <span>📥</span>
-          <span>استيراد Excel</span>
-          <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" />
-        </label>
+          <span>استيراد من Excel</span>
+        </button>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
 
-        <label class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer transition flex items-center gap-1.5">
+        <button id="liveRefreshBtn" onclick="syncLinkedExcelFile(false)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#00AEDA] hover:bg-[#0097bd] text-[#111144] transition flex items-center gap-1.5 shadow cursor-pointer" title="تحديث البيانات من ملف الإكسل فوراً">
+          <span>🔄</span>
+          <span>تحديث الآن</span>
+        </button>
+
+        <button onclick="openLogoUpload()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center gap-1.5 cursor-pointer">
           <span>🖼️</span>
-          <span>تغيير الشعار</span>
-          <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
-        </label>
+          <span>رفع الشعار</span>
+        </button>
+        <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
 
-        <button onclick="exportTasksCSV()" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-          <span>📤</span>
+        <button onclick="openAddTaskModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#4056E3] hover:bg-[#3246c9] text-white transition flex items-center gap-1.5 shadow cursor-pointer">
+          <span>+</span>
+          <span>إضافة مهمة</span>
+        </button>
+
+        <button onclick="exportTasksToCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center gap-1.5 cursor-pointer">
+          <span>📊</span>
           <span>تصدير CSV</span>
         </button>
 
-        <button id="btnManageOneDrive" type="button" class="bg-sky-500/30 hover:bg-sky-500/45 border border-white/30 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-          <span>🔗</span>
-          <span>رابط OneDrive</span>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#E5C603] hover:bg-[#cfb302] text-[#111144] transition flex items-center gap-1.5 shadow cursor-pointer">
+          <span>🖨️</span>
+          <span>طباعة</span>
         </button>
 
-        <a id="openOneDriveDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-white text-[#1e3a8a] hover:bg-blue-50 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition items-center gap-1.5">
-          <span>☁️</span>
-          <span>فتح ملف OneDrive</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- شريط حالة البيانات -->
-    <div class="bg-black/20 border-t border-white/10 text-xs px-4 py-1.5">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="syncStatusText">جاهز — جميع التعديلات تُحفظ تلقائياً في المتصفح</span>
-        </div>
-        <div class="text-white/80">المرجع الرسمي المعتمد: ملف الخطة التشغيلية v5 (120 مهمة متوازنة)</div>
+        <button onclick="openResetConfirm()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition cursor-pointer" title="مسح البيانات وتصفير اللوحة">
+          🗑️ تصفير
+        </button>
       </div>
     </div>
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- بطاقات المؤشرات الرئيسية -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs font-bold text-slate-500">إجمالي المهام</div>
-        <div id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">120</div>
-        <div class="text-[11px] text-slate-400 mt-1">40 مهمة لكل موظف</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs font-bold text-emerald-600">مكتملة</div>
-        <div id="statDone" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</div>
-        <div class="text-[11px] text-slate-400 mt-1">بنسبة إنجاز 100%</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs font-bold text-amber-600">قيد التنفيذ</div>
-        <div id="statInProgress" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
-        <div class="text-[11px] text-slate-400 mt-1">جاري العمل عليها</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs font-bold text-slate-500">لم تبدأ</div>
-        <div id="statNotStarted" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1">120</div>
-        <div class="text-[11px] text-slate-400 mt-1">مجدولة حسب الربع</div>
-      </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-        <div class="text-xs font-bold text-[#1e3a8a]">متوسط الإنجاز العام</div>
-        <div id="statAvgPct" class="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mt-1">0%</div>
-        <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
-          <div id="statAvgBar" class="bg-[#0a8e6e] h-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-    </section>
+    <!-- إشعار تفاعلي -->
+    <div id="toastBanner" class="hidden fixed bottom-5 left-5 z-50 bg-[#111144] text-white px-5 py-3.5 rounded-2xl shadow-2xl border-r-4 border-[#40E0D0] flex items-center gap-3">
+      <span class="text-[#40E0D0] text-lg">✔</span>
+      <span id="toastMessage" class="text-sm font-semibold"></span>
+    </div>
 
-    <!-- توزيع المهام على الفريق -->
-    <section id="ownersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></section>
-
-    <!-- شريط التصفية والبحث -->
-    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="filterOwner" onchange="renderAll()" class="bg-slate-50 border border-slate-200 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-          <option value="ALL">جميع الموظفين (120)</option>
-          <option value="ليلى طالبي">ليلى طالبي (40)</option>
-          <option value="عماد عبد الحميد غبان">عماد عبد الحميد غبان (40)</option>
-          <option value="عبدالمجيد طلبه">عبدالمجيد طلبه (40)</option>
-        </select>
-
-        <select id="filterQuarter" onchange="renderAll()" class="bg-slate-50 border border-slate-200 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-          <option value="ALL">جميع الأرباع (Q1 - Q4)</option>
-          <option value="Q1">الربع الأول (Q1)</option>
-          <option value="Q2">الربع الثاني (Q2)</option>
-          <option value="Q3">الربع الثالث (Q3)</option>
-          <option value="Q4">الربع الرابع (Q4)</option>
-        </select>
-
-        <select id="filterStatus" onchange="renderAll()" class="bg-slate-50 border border-slate-200 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-          <option value="ALL">جميع الحالات</option>
-          <option value="لم تبدأ">لم تبدأ</option>
-          <option value="قيد التنفيذ">قيد التنفيذ</option>
-          <option value="مكتملة">مكتملة</option>
-        </select>
+    <!-- شريط حالة المزامنة الحية مع ملف Excel -->
+    <div id="liveFileBar" class="hidden bg-white rounded-2xl px-5 py-3.5 card-shadow border-r-4 border-[#00AEDA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span id="syncModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#0A8E6E]/10 text-[#0A8E6E]">
+          <span class="w-2 h-2 rounded-full bg-[#0A8E6E] animate-pulse"></span>
+          ملف Excel متصل
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-[#111144]">الملف الحالي: <span id="linkedFileNameLabel" class="text-[#4056E3]"></span></span>
+        <span id="lastSyncTimeLabel" class="text-xs text-slate-500"></span>
       </div>
-
-      <div class="flex items-center gap-2">
-        <input id="searchInput" oninput="renderAll()" type="text" placeholder="ابحث برقم المهمة أو العنوان..." class="w-full md:w-64 bg-slate-50 border border-slate-200 text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]" />
-        <button onclick="resetFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition shrink-0">
-          إعادة ضبط
+      <div class="flex items-center gap-3 flex-wrap">
+        <label id="autoWatchWrapper" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="autoWatchToggle" checked onchange="toggleAutoWatch(this.checked)" class="accent-[#0A8E6E] w-4 h-4 rounded" />
+          <span>تحديث تلقائي كل 3 ثوانٍ عند حفظ الإكسل</span>
+        </label>
+        <button onclick="syncLinkedExcelFile(false)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#00AEDA] hover:bg-[#0097bd] text-[#111144] transition cursor-pointer shadow-xs">
+          🔄 تحديث الآن
         </button>
       </div>
+    </div>
+
+    <!-- حالة الفارغة عند الفتح الأول -->
+    <div id="emptyStateBanner" class="bg-white rounded-2xl p-6 card-shadow border-2 border-dashed border-[#0A8E6E]/40 text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0A8E6E]/10 text-[#0A8E6E] flex items-center justify-center text-2xl">📂</div>
+      <h2 class="text-base sm:text-lg font-extrabold text-[#111144]">اللوحة جاهزة لاستقبال بيانات الخطة التشغيلية (0 مهام حالياً)</h2>
+      <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
+        اختر ملف الإكسل (<code>.xlsx</code> أو <code>.csv</code>) من جهازك ليتم استيراده وعرض كافة المؤشرات؛ ويمكنك الضغط على زر <strong>«🔄 تحديث الآن»</strong> في أي وقت لتحديث البيانات.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2.5 pt-1 no-print">
+        <button onclick="pickAndLinkExcelFile()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#0A8E6E] hover:bg-[#08775c] text-white shadow cursor-pointer">
+          📥 استيراد وربط ملف Excel (.xlsx)
+        </button>
+        <button onclick="openAddTaskModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#4056E3] hover:bg-[#3246c9] text-white shadow cursor-pointer">
+          + إضافة مهمة يدوياً
+        </button>
+      </div>
+    </div>
+
+    <!-- البطاقات الخمس الرئيسية -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl p-5 card-shadow border-r-4 border-[#111144]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">إجمالي المهام التشغيلية</span>
+          <span class="w-9 h-9 rounded-xl bg-[#111144]/10 text-[#111144] flex items-center justify-center font-bold">📋</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiTotalTasks" class="text-3xl font-black text-[#111144]">0</span>
+          <span class="text-xs text-slate-500 font-semibold">مهمة ومبادرة</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">موزعة على أرباع عام 2027</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 card-shadow border-r-4 border-[#0A8E6E]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">نسبة الإنجاز العام للخطة</span>
+          <span class="w-9 h-9 rounded-xl bg-[#0A8E6E]/10 text-[#0A8E6E] flex items-center justify-center font-bold">📈</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiOverallProgress" class="text-3xl font-black text-[#0A8E6E]">0%</span>
+          <span class="text-xs text-[#0A8E6E] font-bold">متوسط الإنجاز</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
+          <div id="kpiOverallBar" class="bg-[#0A8E6E] h-full rounded-full progress-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 card-shadow border-r-4 border-[#40E0D0]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">المهام المكتملة</span>
+          <span class="w-9 h-9 rounded-xl bg-[#40E0D0]/20 text-[#0A8E6E] flex items-center justify-center font-bold">✅</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiCompletedCount" class="text-3xl font-black text-[#111144]">0</span>
+          <span id="kpiCompletedPct" class="text-xs font-bold text-[#0A8E6E]">(0%)</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">مغلقة ومعتمدة بالمخرجات</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 card-shadow border-r-4 border-[#4056E3]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">مهام قيد التنفيذ</span>
+          <span class="w-9 h-9 rounded-xl bg-[#4056E3]/10 text-[#4056E3] flex items-center justify-center font-bold">⚡</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiInProgressCount" class="text-3xl font-black text-[#4056E3]">0</span>
+          <span class="text-xs text-slate-500 font-semibold">نشطة حالياً</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">تخضع للمتابعة الدورية</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 card-shadow border-r-4 border-[#E5C603]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">مهام لم تبدأ / متأخرة</span>
+          <span class="w-9 h-9 rounded-xl bg-[#E5C603]/20 text-amber-700 flex items-center justify-center font-bold">⏳</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpiPendingCount" class="text-3xl font-black text-amber-600">0</span>
+          <span id="kpiDelayedBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0 متأخرة</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">مجدولة أو تتطلب تدخلاً</p>
+      </div>
     </section>
 
-    <!-- أعمدة كانبان للمتابعة -->
+    <!-- بطاقات مسارات فريق القسم -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#111144]">مسارات ومؤشرات أداء فريق قسم استمرارية الأعمال التقنية</h2>
+          <p class="text-xs text-slate-500">انقر على بطاقة أي مسؤول لتصفية المهام الخاصة بمساره مباشرة</p>
+        </div>
+        <button onclick="resetFilters()" class="text-xs font-bold text-[#4056E3] hover:underline self-start sm:self-auto no-print cursor-pointer">
+          عرض جميع المسارات ↺
+        </button>
+      </div>
+      <div id="ownerCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- الرسوم البيانية -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- عمود لم تبدأ -->
-      <div class="bg-slate-100/80 rounded-2xl p-3.5 border border-slate-200 flex flex-col max-h-[75vh]">
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-slate-400"></span>
-            <h2 class="font-extrabold text-slate-700">لم تبدأ</h2>
-          </div>
-          <span id="colCountNotStarted" class="bg-white text-slate-700 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm">0</span>
+      <div class="bg-white rounded-2xl p-5 card-shadow flex flex-col">
+        <h3 class="text-sm font-extrabold text-[#111144] mb-1">توزيع المهام حسب حالة التنفيذ</h3>
+        <p class="text-xs text-slate-400 mb-4">نظرة فورية على حالة الإغلاق والتنفيذ</p>
+        <div class="relative flex-1 min-h-[230px] flex items-center justify-center">
+          <canvas id="statusChart"></canvas>
         </div>
-        <div id="colNotStarted" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
       </div>
 
-      <!-- عمود قيد التنفيذ -->
-      <div class="bg-amber-50/60 rounded-2xl p-3.5 border border-amber-200/80 flex flex-col max-h-[75vh]">
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-amber-200/80">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-            <h2 class="font-extrabold text-amber-900">قيد التنفيذ</h2>
-          </div>
-          <span id="colCountInProgress" class="bg-white text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm">0</span>
+      <div class="bg-white rounded-2xl p-5 card-shadow flex flex-col">
+        <h3 class="text-sm font-extrabold text-[#111144] mb-1">متوسط الإنجاز (%) لكل مسؤول</h3>
+        <p class="text-xs text-slate-400 mb-4">مقارنة الأداء الفعلي لمسارات الفريق</p>
+        <div class="relative flex-1 min-h-[230px]">
+          <canvas id="ownerChart"></canvas>
         </div>
-        <div id="colInProgress" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
       </div>
 
-      <!-- عمود مكتملة -->
-      <div class="bg-emerald-50/60 rounded-2xl p-3.5 border border-emerald-200/80 flex flex-col max-h-[75vh]">
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-emerald-200/80">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-            <h2 class="font-extrabold text-emerald-900">مكتملة</h2>
-          </div>
-          <span id="colCountDone" class="bg-white text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full shadow-sm">0</span>
+      <div class="bg-white rounded-2xl p-5 card-shadow flex flex-col">
+        <h3 class="text-sm font-extrabold text-[#111144] mb-1">حجم المهام ونسبة الإنجاز عبر الأرباع</h3>
+        <p class="text-xs text-slate-400 mb-4">التوزيع الزمني للخطة خلال عام 2027</p>
+        <div class="relative flex-1 min-h-[230px]">
+          <canvas id="quarterChart"></canvas>
         </div>
-        <div id="colDone" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+    </section>
+
+    <!-- سجل المهام التفصيلي -->
+    <section class="bg-white rounded-2xl p-5 card-shadow space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#111144]">سجل المهام والمبادرات التشغيلية لعام 2027</h2>
+          <p class="text-xs text-slate-500">يمكنك تعديل نسبة الإنجاز أو الحالة مباشرة من الجدول وسيتم تحديث كافة المؤشرات فوراً</p>
+        </div>
+        <span id="filteredCountLabel" class="px-3 py-1 rounded-full text-xs font-bold bg-[#111144]/5 text-[#111144] self-start md:self-auto">
+          يعرض 0 من 0 مهمة
+        </span>
+      </div>
+
+      <!-- فلاتر البحث -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 no-print">
+        <div class="lg:col-span-2">
+          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="🔍 ابحث باسم المهمة، الرمز، المجال، أو المخرج..."
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F2F2F2]/60 text-sm focus:outline-none focus:border-[#00AEDA] focus:bg-white transition" />
+        </div>
+        <div>
+          <select id="ownerFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F2F2F2]/60 text-sm font-semibold focus:outline-none focus:border-[#00AEDA] focus:bg-white">
+            <option value="ALL">👤 جميع المسؤولين</option>
+          </select>
+        </div>
+        <div>
+          <select id="quarterFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F2F2F2]/60 text-sm font-semibold focus:outline-none focus:border-[#00AEDA] focus:bg-white">
+            <option value="ALL">📅 جميع الأرباع (Q1 - Q4)</option>
+            <option value="Q1">الربع الأول (Q1)</option>
+            <option value="Q2">الربع الثاني (Q2)</option>
+            <option value="Q3">الربع الثالث (Q3)</option>
+            <option value="Q4">الربع الرابع (Q4)</option>
+          </select>
+        </div>
+        <div>
+          <select id="statusFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F2F2F2]/60 text-sm font-semibold focus:outline-none focus:border-[#00AEDA] focus:bg-white">
+            <option value="ALL">🏷️ جميع الحالات</option>
+            <option value="مكتملة">مكتملة</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="لم تبدأ">لم تبدأ</option>
+            <option value="متأخرة">متأخرة</option>
+            <option value="معلقة">معلقة</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- جدول المهام -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-[#111144] text-white text-xs font-bold">
+              <th class="py-3.5 px-3 whitespace-nowrap">الرمز</th>
+              <th class="py-3.5 px-3">المبادرة / المهمة</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">المجال</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">المسؤول</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">الربع / الشهر</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">الحالة</th>
+              <th class="py-3.5 px-3 whitespace-nowrap w-44">نسبة الإنجاز</th>
+              <th class="py-3.5 px-3">المخرج المستهدف</th>
+              <th class="py-3.5 px-3 text-center no-print">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
       </div>
     </section>
   </main>
 
-  <!-- نافذة تفاصيل المهمة وقائمة التحقق -->
-  <div id="taskModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-        <div>
-          <span id="modalTaskId" class="inline-block bg-blue-50 text-[#1e3a8a] text-xs font-extrabold px-2.5 py-0.5 rounded-lg mb-1">T001</span>
-          <h3 id="modalTaskTitle" class="text-base font-extrabold text-slate-800">عنوان المهمة</h3>
-        </div>
-        <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-        <div><span class="text-slate-400">المسؤول:</span> <strong id="modalOwner" class="text-slate-700"></strong></div>
-        <div><span class="text-slate-400">الربع / الشهر:</span> <strong id="modalPeriod" class="text-slate-700"></strong></div>
-        <div class="col-span-2"><span class="text-slate-400">المحور:</span> <strong id="modalAxis" class="text-slate-700"></strong></div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">نسبة الإنجاز (%)</label>
-        <div class="flex items-center gap-3">
-          <input id="modalPctRange" type="range" min="0" max="100" step="5" oninput="syncModalPct(this.value)" class="flex-1 accent-[#0a8e6e]" />
-          <span id="modalPctVal" class="font-extrabold text-sm text-[#1e3a8a] w-12 text-center">0%</span>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">رابط أو مرجع الدليل</label>
-        <input id="modalEvidence" type="text" placeholder="أدخل رابط الدليل في OneDrive أو رقم الوثيقة..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]" />
-      </div>
-
-      <div>
-        <div class="text-xs font-bold text-slate-600 mb-2">قائمة تحقق المخرجات:</div>
-        <div id="modalChecklist" class="space-y-2"></div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-        <button onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
-        <button onclick="saveTaskModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] hover:bg-[#172d6e] text-white shadow">حفظ التحديث</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة إضافة وحفظ رابط ملف OneDrive -->
-  <div id="oneDriveModal" style="display: none;" class="fixed inset-0 bg-slate-900/60 items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+  <!-- نافذة إضافة مهمة جديدة -->
+  <div id="addTaskModal" class="fixed inset-0 bg-[#111144]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 card-shadow space-y-4 border-t-4 border-[#0A8E6E]">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-extrabold text-slate-800">🔗 رابط ملف الخطة على OneDrive</h3>
-        <button id="btnCloseOneDriveTop" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+        <h3 class="text-base font-extrabold text-[#111144]">إضافة مهمة / مبادرة تشغيلية جديدة</h3>
+        <button onclick="closeAddTaskModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
       </div>
 
-      <p class="text-xs text-slate-600 leading-relaxed">
-        أضف رابط ملف الإكسل المعتمد على OneDrive ليظهر كمرجع سريع للفريق في ترويسة اللوحة.
-      </p>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الملف على OneDrive / SharePoint</label>
-        <input id="oneDriveUrlInput" type="text" dir="ltr" placeholder="https://taibahuniv-my.sharepoint.com/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]" />
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-        <button id="btnClearOneDrive" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700">حذف الرابط</button>
-        <div class="flex items-center gap-2">
-          <button id="btnCancelOneDrive" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
-          <button id="btnSaveOneDrive" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] hover:bg-[#172d6e] text-white shadow">حفظ الرابط</button>
+      <form id="addTaskForm" onsubmit="handleAddTask(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المهمة / المبادرة *</label>
+          <input type="text" id="newTitle" required placeholder="مثال: تحديث خطة التعافي من الكوارث للأنظمة الحرجة" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
         </div>
-      </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المجال التشغيلي *</label>
+            <input type="text" id="newDomain" required placeholder="مثال: الاختبارات / الحوكمة" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المسؤول *</label>
+            <input type="text" id="newOwner" required placeholder="اسم المسؤول" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الربع</label>
+            <select id="newQuarter" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]">
+              <option value="Q1">Q1</option>
+              <option value="Q2">Q2</option>
+              <option value="Q3">Q3</option>
+              <option value="Q4">Q4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الشهر</label>
+            <input type="text" id="newMonth" value="يناير" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">نسبة الإنجاز (%)</label>
+            <input type="number" id="newProgress" min="0" max="100" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">المخرج المستهدف *</label>
+          <input type="text" id="newDeliverable" required placeholder="مثال: محضر اختبار معتمد وتقرير نتائج" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0A8E6E]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeAddTaskModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#0A8E6E] text-white hover:bg-[#08775c] shadow cursor-pointer">حفظ المهمة</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- إشعار منبثق -->
-  <div id="toastBox" class="fixed bottom-5 left-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl hidden z-50"></div>
+  <!-- نافذة تأكيد التصفير -->
+  <div id="resetConfirmModal" class="fixed inset-0 bg-[#111144]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 card-shadow space-y-4 border-t-4 border-[#E5C603]">
+      <h3 class="text-base font-extrabold text-[#111144]">تصفير بيانات اللوحة</h3>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        هل ترغب في مسح كافة المهام الحالية وتصفير اللوحة للبدء من جديد؟
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">إلغاء</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">نعم، تصفير اللوحة</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const STORAGE_KEY = "taibah_bcp_2027_board_v10";
-    const LOGO_STORAGE_KEY = "taibah_bcp_custom_logo_v1";
-    const ONEDRIVE_LINK_KEY = "taibah_bcp_onedrive_url_v1";
+    const STORAGE_KEY = 'tu_bc_operational_plan_2027_v2';
+    const META_STORAGE_KEY = 'tu_bc_dashboard_meta_v2';
 
-    const OWNERS = [
-      { name: "ليلى طالبي", role: "الحوكمة والسياسات والتقارير", badge: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-      { name: "عماد عبد الحميد غبان", role: "البنية التحتية والتعافي من الكوارث", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-      { name: "عبدالمجيد طلبه", role: "تحليل الأثر والتمارين والاختبارات", badge: "bg-sky-50 text-sky-700 border-sky-200" }
-    ];
-
-    const AXES_CATALOG = [
-      {
-        axis: "حوكمة وسياسات استمرارية الأعمال",
-        titles: [
-          "مراجعة وتحديث سياسة استمرارية الأعمال التقنية للجامعة",
-          "تحديث ميثاق لجنة استمرارية الأعمال التقنية وتحديد الصلاحيات",
-          "إعداد مصفوفة المسؤوليات (RACI) لفرق الاستجابة التقنية",
-          "تحديث دليل حوكمة الوثائق والسجلات التشغيلية لعام 2027",
-          "مواءمة إطار استمرارية الأعمال مع ضوابط الهيئة الوطنية للأمن السيبراني",
-          "إعداد جدول الاجتماعات الدورية للجنة استمرارية الأعمال",
-          "توثيق إجراءات التصعيد الإداري والتقني أثناء الأزمات",
-          "مراجعة اتفاقيات مستوى الخدمة الداخلية (OLA) للأنظمة الحرجة",
-          "تحديث سجل الجهات الخارجية والموردين الداعمين للاستمرارية",
-          "إصدار التقرير الدوري لحوكمة استمرارية الأعمال التقنية"
-        ]
-      },
-      {
-        axis: "تحليل أثر الأعمال (BIA) وتقييم المخاطر",
-        titles: [
-          "حصر وتصنيف الخدمات والأنظمة التقنية الحرجة بالجامعة",
-          "تحديث استبيانات تحليل أثر الأعمال (BIA) لملاك الأنظمة",
-          "مراجعة واعتماد أزمنة التعافي المستهدفة (RTO) ونقطة الاستعادة (RPO)",
-          "تحليل الاعتماديات المتبادلة بين الأنظمة وقواعد البيانات",
-          "تقييم مخاطر انقطاع التيار الكهربائي والتبريد في مراكز البيانات",
-          "تقييم مخاطر انقطاع شبكات الاتصال والربط بين الفروع",
-          "تحديث سجل مخاطر استمرارية الأعمال التقنية وخطط المعالجة",
-          "تحليل نقاط الفشل المفردة (SPOF) في البنية التحتية",
-          "اعتماد تقرير نتائج تحليل أثر الأعمال (BIA) لعام 2027",
-          "مراجعة متطلبات الحد الأدنى من الموارد التشغيلية أثناء الطوارئ"
-        ]
-      },
-      {
-        axis: "خطط التعافي من الكوارث التقنية (DRP)",
-        titles: [
-          "تحديث خطة التعافي من الكوارث لنظام البوابة الإلكترونية والخدمات الطلابية",
-          "تحديث خطة التعافي لنظام الموارد البشرية والأنظمة المالية",
-          "مراجعة إجراءات استعادة قواعد البيانات المركزية والتحقق من سلامتها",
-          "تحديث إجراءات النسخ الاحتياطي غير القابل للتعديل (Immutable Backups)",
-          "توثيق إجراءات التحويل إلى الموقع البديل (DR Site Failover)",
-          "تحديث خطة استعادة خدمات البريد الإلكتروني والهوية الرقمية",
-          "تحديث إجراءات التشغيل القياسية (SOP) لفرق الشبكات والخوادم",
-          "مراجعة جاهزية روابط النسخ المتماثل (Replication) بين المواقع",
-          "تحديث قائمة الاتصال الطارئة لفرق الاستجابة التقنية (Call Tree)",
-          "اعتماد النسخة المحدثة من دليل التعافي من الكوارث التقنية"
-        ]
-      },
-      {
-        axis: "الاختبارات والتمارين المحاكية والتدريب",
-        titles: [
-          "إعداد الخطة السنوية للتمارين والاختبارات المحاكية لعام 2027",
-          "تنفيذ تمرين محاكاة مكتبي (Tabletop) لسيناريو انقطاع مركز البيانات",
-          "تنفيذ تمرين محاكاة لسيناريو هجوم فدية وتعطل الخوادم",
-          "إجراء اختبار استعادة النسخ الاحتياطي للأنظمة الحرجة",
-          "تنفيذ اختبار التحويل الفعلي (DR Failover Test) للأنظمة ذات الأولوية",
-          "توثيق تقرير الدروس المستفادة والإجراءات التصحيحية للاختبارات",
-          "تنفيذ ورشة عمل تدريبية لفرق الدعم الفني حول إجراءات الطوارئ",
-          "إطلاق حملة توعوية لمنسوبي تقنية المعلومات حول استمرارية الأعمال",
-          "إجراء التدقيق الداخلي لقياس مدى الامتثال لمتطلبات الاستمرارية",
-          "إعداد التقرير الختامي للجاهزية ومؤشرات الأداء لعام 2027"
-        ]
-      }
-    ];
-
-    const MONTHS_BY_QUARTER = {
-      Q1: ["يناير 2027", "فبراير 2027", "مارس 2027"],
-      Q2: ["أبريل 2027", "مايو 2027", "يونيو 2027"],
-      Q3: ["يوليو 2027", "أغسطس 2027", "سبتمبر 2027"],
-      Q4: ["أكتوبر 2027", "نوفمبر 2027", "ديسمبر 2027"]
+    const OWNER_COLORS = ['#0A8E6E', '#4056E3', '#00AEDA', '#111144', '#E5C603'];
+    const OWNER_TRACKS = {
+      'عماد عبد الحميد غبان': 'الأنظمة والتعافي من الكوارث (DRP) والشبكات',
+      'ليلى طالبي': 'المخاطر وتحليل الأثر (BIA) والنسخ الاحتياطي والتدقيق',
+      'عبدالمجيد طلبه': 'مركز البيانات والحوكمة والتوعية والطوارئ والموردون'
     };
 
     let tasks = [];
-    let currentEditingId = null;
+    let filteredTasks = [];
+    let statusChartInstance = null;
+    let ownerChartInstance = null;
+    let quarterChartInstance = null;
 
-    function showToast(msg) {
-      var box = document.getElementById("toastBox");
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove("hidden");
+    // متغيرات التحديث المباشر من ملف الإكسل
+    let linkedFileHandle = null;
+    let lastFileModified = 0;
+    let autoWatchTimer = null;
+
+    let dashboardMeta = {
+      logoDataUrl: ''
+    };
+
+    const DEFAULT_TAIBAH_LOGO_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+        <defs>
+          <linearGradient id="tuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00AEDA"/>
+            <stop offset="55%" stop-color="#4056E3"/>
+            <stop offset="100%" stop-color="#0A8E6E"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(475, 12)">
+          <path d="M72 6 C112 36, 138 82, 134 126 C92 142, 42 142, 8 126 C4 82, 30 36, 72 6 Z" fill="none" stroke="url(#tuGrad)" stroke-width="4.5"/>
+          <path d="M72 20 C104 45, 125 83, 121 118 C87 131, 47 131, 21 118 C17 83, 38 45, 72 20 Z" fill="none" stroke="#00AEDA" stroke-width="3.5" opacity="0.85"/>
+          <path d="M72 34 C96 54, 112 84, 108 110 C82 120, 52 120, 34 110 C30 84, 46 54, 72 34 Z" fill="none" stroke="#4056E3" stroke-width="3" opacity="0.8"/>
+          <path d="M72 48 C89 63, 99 85, 96 102 C78 109, 58 109, 46 102 C43 85, 53 63, 72 48 Z" fill="none" stroke="#0A8E6E" stroke-width="2.8" opacity="0.85"/>
+          <path d="M72 62 C82 71, 88 85, 86 94 C75 98, 63 98, 56 94 C54 85, 60 71, 72 62 Z" fill="none" stroke="#40E0D0" stroke-width="2.5"/>
+        </g>
+        <text x="452" y="86" text-anchor="end" font-family="Cairo, Tajawal, sans-serif" font-weight="900" font-size="68" fill="#5A72F0">جامعة طيبة</text>
+        <text x="452" y="138" text-anchor="end" font-family="Cairo, Arial, sans-serif" font-weight="700" font-size="33" letter-spacing="2.2" fill="#E2E8F0">TAIBAH UNIVERSITY</text>
+      </svg>
+    `);
+
+    function safeStorageGet(key) {
+      try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function notify(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function () {
-        box.classList.add("hidden");
-      }, 3200);
-    }
-
-    function generateDefault120Tasks() {
-      var list = [];
-      var quarters = ["Q1", "Q2", "Q3", "Q4"];
-      var counter = 1;
-
-      for (var qIdx = 0; qIdx < 4; qIdx++) {
-        var q = quarters[qIdx];
-        var months = MONTHS_BY_QUARTER[q];
-
-        for (var i = 0; i < 30; i++) {
-          var ownerObj = OWNERS[i % 3];
-          var axisObj = AXES_CATALOG[(qIdx + i) % AXES_CATALOG.length];
-          var titleText = axisObj.titles[(i + qIdx * 3) % axisObj.titles.length];
-          var idStr = "T" + String(counter).padStart(3, "0");
-          var monthName = months[i % 3];
-
-          list.push({
-            id: idStr,
-            axis: axisObj.axis,
-            title: titleText + " (" + q + ")",
-            owner: ownerObj.name,
-            quarter: q,
-            month: monthName,
-            pct: 0,
-            status: "لم تبدأ",
-            evidence: "",
-            checklist: [
-              { text: "إعداد المسودة الفنية ومراجعة المتطلبات", done: false },
-              { text: "المراجعة والتدقيق مع الفريق المعني", done: false },
-              { text: "الاعتماد النهائي ورفع الدليل في OneDrive", done: false }
-            ]
-          });
-          counter++;
-        }
-      }
-      return list;
-    }
-
-    function saveTasks() {
-      window._memTasks = tasks;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      } catch (e) {}
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
     }
 
     function loadTasks() {
-      var raw = null;
-      try {
-        raw = localStorage.getItem(STORAGE_KEY);
-      } catch (e) {}
-
-      if (raw) {
+      const saved = safeStorageGet(STORAGE_KEY);
+      if (saved) {
         try {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            tasks = parsed;
-            return;
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function saveTasks() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function loadMeta() {
+      const saved = safeStorageGet(META_STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.logoDataUrl) {
+            dashboardMeta.logoDataUrl = parsed.logoDataUrl;
           }
         } catch (e) {}
       }
+    }
 
-      if (Array.isArray(window._memTasks) && window._memTasks.length > 0) {
-        tasks = window._memTasks;
+    function saveMeta() {
+      safeStorageSet(META_STORAGE_KEY, JSON.stringify(dashboardMeta));
+    }
+
+    function openLogoUpload() {
+      const inp = document.getElementById('logoFileInput');
+      if (inp) inp.click();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        dashboardMeta.logoDataUrl = e.target.result;
+        saveMeta();
+        applyBrandingUI();
+        notify('تم رفع الشعار وحفظه في اللوحة بنجاح.');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function applyBrandingUI() {
+      const logoImg = document.getElementById('headerLogoImg');
+      if (logoImg) {
+        logoImg.src = dashboardMeta.logoDataUrl || DEFAULT_TAIBAH_LOGO_SVG;
+      }
+    }
+
+    function updateLiveBarUI(fileName, isDirectHandle) {
+      const liveBar = document.getElementById('liveFileBar');
+      const nameLbl = document.getElementById('linkedFileNameLabel');
+      const timeLbl = document.getElementById('lastSyncTimeLabel');
+      const watchWrap = document.getElementById('autoWatchWrapper');
+      const modeBadge = document.getElementById('syncModeBadge');
+
+      if (liveBar) liveBar.classList.remove('hidden');
+      if (nameLbl) nameLbl.textContent = fileName;
+      if (timeLbl) {
+        const nowStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        timeLbl.textContent = `(آخر تحديث: ${nowStr})`;
+      }
+      if (watchWrap) {
+        watchWrap.classList.toggle('hidden', !isDirectHandle);
+      }
+      if (modeBadge) {
+        modeBadge.innerHTML = isDirectHandle
+          ? `<span class="w-2 h-2 rounded-full bg-[#0A8E6E] animate-pulse"></span> مزامنة حية نشطة`
+          : `<span class="w-2 h-2 rounded-full bg-[#00AEDA]"></span> مستورد من الجهاز`;
+      }
+    }
+
+    // اختيار وربط ملف Excel للتحديث المباشر التلقائي
+    async function pickAndLinkExcelFile() {
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{
+              description: 'ملفات Excel و CSV',
+              accept: {
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+                'application/vnd.ms-excel': ['.xls'],
+                'text/csv': ['.csv']
+              }
+            }]
+          });
+          if (!handle) return;
+          linkedFileHandle = handle;
+          lastFileModified = 0;
+          await syncLinkedExcelFile(false);
+          startAutoWatch();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const inp = document.getElementById('excelFileInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function syncLinkedExcelFile(isAutoPoll) {
+      if (!linkedFileHandle) {
+        pickAndLinkExcelFile();
         return;
       }
+      try {
+        const file = await linkedFileHandle.getFile();
+        if (isAutoPoll && file.lastModified === lastFileModified) {
+          return;
+        }
+        lastFileModified = file.lastModified;
 
-      tasks = generateDefault120Tasks();
+        if (file.name.toLowerCase().endsWith('.csv')) {
+          const text = await file.text();
+          const parsed = parseCsvText(text);
+          if (!parsed.length) throw new Error('لم يتم العثور على بيانات صالحة في ملف CSV.');
+          tasks = parsed;
+          saveTasks();
+          populateOwnerFilter();
+          renderDashboard();
+        } else {
+          const buf = await file.arrayBuffer();
+          await importWorkbookFromArrayBuffer(buf, file.name, true);
+        }
+
+        updateLiveBarUI(file.name, true);
+
+        notify(isAutoPoll
+          ? `تم اكتشاف تعديل في "${file.name}" وتحديث ${tasks.length} مهمة تلقائياً.`
+          : `تم تحديث البيانات من "${file.name}" (${tasks.length} مهمة) بنجاح.`
+        );
+      } catch (err) {
+        if (!isAutoPoll) {
+          notify('تعذر تحديث الملف: ' + (err && err.message ? err.message : 'تأكد من حفظ الملف وإغلاق التعديل المؤقت'));
+        }
+      }
+    }
+
+    function startAutoWatch() {
+      stopAutoWatch();
+      const toggle = document.getElementById('autoWatchToggle');
+      if (toggle && !toggle.checked) return;
+      autoWatchTimer = setInterval(() => {
+        if (linkedFileHandle) {
+          syncLinkedExcelFile(true);
+        }
+      }, 3000);
+    }
+
+    function stopAutoWatch() {
+      if (autoWatchTimer) {
+        clearInterval(autoWatchTimer);
+        autoWatchTimer = null;
+      }
+    }
+
+    function toggleAutoWatch(enabled) {
+      if (enabled && linkedFileHandle) {
+        startAutoWatch();
+        notify('تم تفعيل المراقبة والتحديث التلقائي من ملف الإكسل.');
+      } else {
+        stopAutoWatch();
+        notify('تم إيقاف المراقبة التلقائية (يمكنك التحديث يدوياً بزر تحديث الآن).');
+      }
+    }
+
+    // قارئ Excel (.xlsx) مدمج بدون الحاجة لأي مكتبة خارجية
+    async function extractRowsFromXlsxNative(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const u8 = new Uint8Array(arrayBuffer);
+      const decoder = new TextDecoder('utf-8');
+      const entries = {};
+
+      let eocdOffset = -1;
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+      }
+      if (eocdOffset === -1) throw new Error('ملف Excel غير صالح (EOCD غير موجود).');
+
+      const cdCount = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+
+      for (let idx = 0; idx < cdCount; idx++) {
+        if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const method = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+        const fileName = decoder.decode(u8.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+
+        const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+        const compData = u8.slice(dataStart, dataStart + compSize);
+
+        entries[fileName] = { method, compData };
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+      }
+
+      async function readZipEntryText(name) {
+        const key = Object.keys(entries).find(k => k.toLowerCase() === name.toLowerCase());
+        if (!key) return null;
+        const { method, compData } = entries[key];
+        if (method === 0) return decoder.decode(compData);
+        if (method === 8 && typeof DecompressionStream !== 'undefined') {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          const outBuf = await new Response(ds.readable).arrayBuffer();
+          return decoder.decode(outBuf);
+        }
+        return null;
+      }
+
+      const parser = new DOMParser();
+      const sharedStrings = [];
+      const ssXml = await readZipEntryText('xl/sharedStrings.xml');
+      if (ssXml) {
+        const doc = parser.parseFromString(ssXml, 'application/xml');
+        doc.querySelectorAll('si').forEach(si => {
+          const tNodes = si.querySelectorAll('t');
+          let str = '';
+          tNodes.forEach(t => { str += t.textContent || ''; });
+          sharedStrings.push(str);
+        });
+      }
+
+      const sheetKeys = Object.keys(entries)
+        .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
+        .sort();
+
+      function colToIdx(ref) {
+        const letters = (ref || '').replace(/[0-9]/g, '');
+        let num = 0;
+        for (let i = 0; i < letters.length; i++) {
+          num = num * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return Math.max(0, num - 1);
+      }
+
+      const allSheets = [];
+      for (const sKey of sheetKeys) {
+        const sXml = await readZipEntryText(sKey);
+        if (!sXml) continue;
+        const sDoc = parser.parseFromString(sXml, 'application/xml');
+        const rows = [];
+        sDoc.querySelectorAll('sheetData > row').forEach(rNode => {
+          const rowArr = [];
+          let fallbackCol = 0;
+          rNode.querySelectorAll('c').forEach(cNode => {
+            const ref = cNode.getAttribute('r');
+            const cIdx = ref ? colToIdx(ref) : fallbackCol;
+            fallbackCol = cIdx + 1;
+            const tType = cNode.getAttribute('t');
+            const vNode = cNode.querySelector('v');
+            const isNode = cNode.querySelector('is');
+            let val = '';
+            if (tType === 's' && vNode) {
+              val = sharedStrings[parseInt(vNode.textContent, 10)] || '';
+            } else if (tType === 'inlineStr' && isNode) {
+              val = isNode.textContent || '';
+            } else if (vNode) {
+              val = vNode.textContent || '';
+            }
+            rowArr[cIdx] = val;
+          });
+          rows.push(rowArr);
+        });
+        allSheets.push({ name: sKey, rows });
+      }
+      return allSheets;
+    }
+
+    function normalizeTaskStatus(rawStatus, progress) {
+      const s = String(rawStatus || '').trim();
+      if (s.includes('مكتمل') || s.includes('منجز')) return 'مكتملة';
+      if (s.includes('متأخر')) return 'متأخرة';
+      if (s.includes('معلق')) return 'معلقة';
+      if (s.includes('قيد') || s.includes('جاري')) return 'قيد التنفيذ';
+      if (s.includes('لم تبدأ')) return 'لم تبدأ';
+      if (progress >= 100) return 'مكتملة';
+      if (progress > 0) return 'قيد التنفيذ';
+      return 'لم تبدأ';
+    }
+
+    function parseMatrixRows(matrix) {
+      if (!Array.isArray(matrix) || matrix.length < 2) return [];
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(12, matrix.length); i++) {
+        const rowCells = Array.from(matrix[i] || [], c => String(c ?? ''));
+        const joined = rowCells.join(' ');
+        if (joined.includes('المهمة') || joined.includes('المحور') || joined.includes('الموظف') || joined.includes('Title')) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) return [];
+
+      const headers = Array.from(matrix[headerIdx] || [], h => String(h ?? '').trim());
+      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => (h || '').includes(k)));
+
+      const cId = findCol(['الرمز', 'ID', 'Code']);
+      const cDomain = findCol(['المحور', 'المجال', 'Domain']);
+      const cTitle = findCol(['المهمة', 'المبادرة', 'Title']);
+      const cOwner = findCol(['الموظف', 'المسؤول', 'Owner']);
+      const cMonth = findCol(['الشهر', 'Month']);
+      const cQuarter = findCol(['الربع', 'Quarter']);
+      const cProg = findCol(['نسبة الإنجاز', 'الإنجاز', 'Progress']);
+      const cStatus = findCol(['الحالة', 'Status']);
+      const cDeliv = findCol(['المخرج', 'Deliverable']);
+
+      const result = [];
+      for (let r = headerIdx + 1; r < matrix.length; r++) {
+        const row = matrix[r] || [];
+        const title = String(cTitle >= 0 ? (row[cTitle] ?? '') : (row[3] ?? '')).trim();
+        if (!title || title.startsWith('#')) continue;
+
+        let rawProg = cProg >= 0 ? row[cProg] : row[11];
+        let progNum = parseFloat(String(rawProg ?? '0').replace('%', '')) || 0;
+        if (progNum > 0 && progNum <= 1) progNum = Math.round(progNum * 100);
+        progNum = Math.max(0, Math.min(100, Math.round(progNum)));
+
+        const statusRaw = cStatus >= 0 ? row[cStatus] : row[12];
+        const status = normalizeTaskStatus(statusRaw, progNum);
+        const owner = String((cOwner >= 0 ? row[cOwner] : row[5]) ?? 'غير محدد').trim() || 'غير محدد';
+        const domain = String((cDomain >= 0 ? row[cDomain] : row[2]) ?? 'عام').trim() || 'عام';
+        const quarter = String((cQuarter >= 0 ? row[cQuarter] : row[7]) ?? 'Q1').trim() || 'Q1';
+        const month = String((cMonth >= 0 ? row[cMonth] : row[6]) ?? '').trim();
+        const deliverable = String((cDeliv >= 0 ? row[cDeliv] : row[14]) ?? 'مخرج معتمد').trim() || 'مخرج معتمد';
+        const id = String((cId >= 0 ? row[cId] : row[0]) ?? `T${String(result.length + 1).padStart(3, '0')}`).trim();
+
+        result.push({
+          id,
+          title,
+          domain,
+          owner,
+          quarter: ['Q1', 'Q2', 'Q3', 'Q4'].includes(quarter) ? quarter : 'Q1',
+          month,
+          status,
+          progress: status === 'مكتملة' ? 100 : progNum,
+          deliverable
+        });
+      }
+      return result;
+    }
+
+    async function importWorkbookFromArrayBuffer(arrayBuffer, sourceLabel, silentNotify) {
+      const sheets = await extractRowsFromXlsxNative(arrayBuffer);
+      let bestTasks = [];
+      for (const sh of sheets) {
+        const parsed = parseMatrixRows(sh.rows);
+        if (parsed.length > bestTasks.length) {
+          bestTasks = parsed;
+        }
+      }
+      if (!bestTasks.length) {
+        throw new Error('لم يتم العثور على جدول مهام صالح داخل ملف الإكسل.');
+      }
+      tasks = bestTasks;
       saveTasks();
+      populateOwnerFilter();
+      renderDashboard();
+      if (!silentNotify) {
+        notify(`تم استيراد ${tasks.length} مهمة بنجاح من ${sourceLabel}.`);
+      }
     }
 
-    function computeStatusFromPct(pct) {
-      if (pct >= 100) return "مكتملة";
-      if (pct > 0) return "قيد التنفيذ";
-      return "لم تبدأ";
+    function parseCsvText(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      const matrix = lines.map(line => line.split(',').map(cell => cell.replace(/^"|"$/g, '').trim()));
+      return parseMatrixRows(matrix);
     }
 
-    function renderStats() {
-      var total = tasks.length;
-      var done = tasks.filter(function (t) { return t.status === "مكتملة"; }).length;
-      var inProg = tasks.filter(function (t) { return t.status === "قيد التنفيذ"; }).length;
-      var notStarted = tasks.filter(function (t) { return t.status === "لم تبدأ"; }).length;
-      var sumPct = tasks.reduce(function (acc, t) { return acc + (Number(t.pct) || 0); }, 0);
-      var avg = total > 0 ? Math.round(sumPct / total) : 0;
-
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statDone").textContent = done;
-      document.getElementById("statInProgress").textContent = inProg;
-      document.getElementById("statNotStarted").textContent = notStarted;
-      document.getElementById("statAvgPct").textContent = avg + "%";
-      document.getElementById("statAvgBar").style.width = avg + "%";
+    async function handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        if (file.name.toLowerCase().endsWith('.csv')) {
+          const text = await file.text();
+          const parsed = parseCsvText(text);
+          if (!parsed.length) throw new Error('لم يتم العثور على بيانات صالحة في ملف CSV.');
+          tasks = parsed;
+          saveTasks();
+          populateOwnerFilter();
+          renderDashboard();
+          updateLiveBarUI(file.name, false);
+          notify(`تم استيراد ${tasks.length} مهمة بنجاح من ${file.name}.`);
+        } else {
+          const buf = await file.arrayBuffer();
+          await importWorkbookFromArrayBuffer(buf, file.name, false);
+          updateLiveBarUI(file.name, false);
+        }
+      } catch (err) {
+        notify('تعذر قراءة الملف: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+      }
+      event.target.value = '';
     }
 
-    function renderOwnersCards() {
-      var grid = document.getElementById("ownersGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-
-      OWNERS.forEach(function (o) {
-        var myTasks = tasks.filter(function (t) { return t.owner === o.name; });
-        var myDone = myTasks.filter(function (t) { return t.status === "مكتملة"; }).length;
-        var myInProg = myTasks.filter(function (t) { return t.status === "قيد التنفيذ"; }).length;
-        var avg = myTasks.length
-          ? Math.round(myTasks.reduce(function (a, b) { return a + (Number(b.pct) || 0); }, 0) / myTasks.length)
-          : 0;
-
-        var card = document.createElement("div");
-        card.className = "bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3";
-        card.innerHTML =
-          '<div class="flex items-start justify-between gap-2">' +
-            '<div>' +
-              '<div class="font-extrabold text-sm text-slate-800">' + o.name + '</div>' +
-              '<div class="text-[11px] text-slate-500 mt-0.5">' + o.role + '</div>' +
-            '</div>' +
-            '<span class="text-xs font-extrabold px-2.5 py-1 rounded-xl border ' + o.badge + '">' + myTasks.length + ' مهمة</span>' +
-          '</div>' +
-          '<div>' +
-            '<div class="flex items-center justify-between text-xs mb-1">' +
-              '<span class="text-slate-500">مكتملة: <strong class="text-emerald-600">' + myDone + '</strong> • جارية: <strong class="text-amber-600">' + myInProg + '</strong></span>' +
-              '<span class="font-extrabold text-[#1e3a8a]">' + avg + '%</span>' +
-            '</div>' +
-            '<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">' +
-              '<div class="bg-[#1e3a8a] h-full transition-all duration-300" style="width:' + avg + '%"></div>' +
-            '</div>' +
-          '</div>';
-        grid.appendChild(card);
-      });
+    // تحديث الفلاتر والجدول والرسوم
+    function populateOwnerFilter() {
+      const sel = document.getElementById('ownerFilter');
+      if (!sel) return;
+      const current = sel.value;
+      const owners = [...new Set(tasks.map(t => t.owner).filter(Boolean))];
+      sel.innerHTML = '<option value="ALL">👤 جميع المسؤولين</option>' +
+        owners.map(o => `<option value="${o}">${o}</option>`).join('');
+      if (owners.includes(current)) sel.value = current;
     }
 
-    function createTaskCard(task) {
-      var ownerMeta = OWNERS.find(function (o) { return o.name === task.owner; }) || OWNERS[0];
-      var card = document.createElement("div");
-      card.className = "bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs card-hover cursor-pointer space-y-2.5";
-      card.onclick = function () { openTaskModal(task.id); };
-
-      var checklistDone = Array.isArray(task.checklist)
-        ? task.checklist.filter(function (c) { return c.done; }).length
-        : 0;
-      var checklistTotal = Array.isArray(task.checklist) ? task.checklist.length : 3;
-
-      var barColor = task.pct >= 100 ? "bg-emerald-500" : (task.pct > 0 ? "bg-amber-500" : "bg-slate-300");
-
-      card.innerHTML =
-        '<div class="flex items-center justify-between gap-2">' +
-          '<span class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">' + task.id + '</span>' +
-          '<span class="text-[11px] font-bold text-slate-500">' + task.quarter + ' • ' + task.month + '</span>' +
-        '</div>' +
-        '<div class="font-bold text-xs sm:text-sm text-slate-800 leading-snug">' + task.title + '</div>' +
-        '<div class="text-[11px] text-slate-500 truncate">' + task.axis + '</div>' +
-        '<div class="flex items-center justify-between gap-2 pt-1">' +
-          '<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ' + ownerMeta.badge + '">' + task.owner + '</span>' +
-          '<span class="text-[11px] font-bold text-slate-500">✓ ' + checklistDone + '/' + checklistTotal + '</span>' +
-        '</div>' +
-        '<div>' +
-          '<div class="flex justify-between text-[11px] font-bold mb-1">' +
-            '<span class="text-slate-400">نسبة الإنجاز</span>' +
-            '<span class="text-slate-700">' + task.pct + '%</span>' +
-          '</div>' +
-          '<div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">' +
-            '<div class="' + barColor + ' h-full transition-all" style="width:' + task.pct + '%"></div>' +
-          '</div>' +
-        '</div>';
-
-      return card;
+    function filterByOwnerCard(ownerName) {
+      const sel = document.getElementById('ownerFilter');
+      if (sel) sel.value = ownerName;
+      applyFilters();
     }
 
-    function renderColumns() {
-      var fOwner = document.getElementById("filterOwner").value;
-      var fQuarter = document.getElementById("filterQuarter").value;
-      var fStatus = document.getElementById("filterStatus").value;
-      var qText = document.getElementById("searchInput").value.trim().toLowerCase();
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('ownerFilter').value = 'ALL';
+      document.getElementById('quarterFilter').value = 'ALL';
+      document.getElementById('statusFilter').value = 'ALL';
+      applyFilters();
+    }
 
-      var filtered = tasks.filter(function (t) {
-        if (fOwner !== "ALL" && t.owner !== fOwner) return false;
-        if (fQuarter !== "ALL" && t.quarter !== fQuarter) return false;
-        if (fStatus !== "ALL" && t.status !== fStatus) return false;
-        if (qText) {
-          var hay = (t.id + " " + t.title + " " + t.axis + " " + t.owner).toLowerCase();
-          if (hay.indexOf(qText) === -1) return false;
+    function applyFilters() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const owner = document.getElementById('ownerFilter').value;
+      const quarter = document.getElementById('quarterFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      filteredTasks = tasks.filter(t => {
+        if (owner !== 'ALL' && t.owner !== owner) return false;
+        if (quarter !== 'ALL' && t.quarter !== quarter) return false;
+        if (status !== 'ALL' && t.status !== status) return false;
+        if (q) {
+          const hay = `${t.id} ${t.title} ${t.domain} ${t.deliverable} ${t.owner}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      var colNot = document.getElementById("colNotStarted");
-      var colProg = document.getElementById("colInProgress");
-      var colDone = document.getElementById("colDone");
-
-      colNot.innerHTML = "";
-      colProg.innerHTML = "";
-      colDone.innerHTML = "";
-
-      var cNot = 0, cProg = 0, cDone = 0;
-
-      filtered.forEach(function (t) {
-        var el = createTaskCard(t);
-        if (t.status === "مكتملة") {
-          colDone.appendChild(el);
-          cDone++;
-        } else if (t.status === "قيد التنفيذ") {
-          colProg.appendChild(el);
-          cProg++;
-        } else {
-          colNot.appendChild(el);
-          cNot++;
-        }
-      });
-
-      document.getElementById("colCountNotStarted").textContent = cNot;
-      document.getElementById("colCountInProgress").textContent = cProg;
-      document.getElementById("colCountDone").textContent = cDone;
+      document.getElementById('filteredCountLabel').textContent = `يعرض ${filteredTasks.length} من ${tasks.length} مهمة`;
+      renderTable();
     }
 
-    function renderAll() {
-      renderStats();
-      renderOwnersCards();
-      renderColumns();
+    function renderDashboard() {
+      const emptyBanner = document.getElementById('emptyStateBanner');
+      if (emptyBanner) {
+        emptyBanner.classList.toggle('hidden', tasks.length > 0);
+      }
+
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.status === 'مكتملة').length;
+      const inProgress = tasks.filter(t => t.status === 'قيد التنفيذ').length;
+      const delayed = tasks.filter(t => t.status === 'متأخرة').length;
+      const pending = tasks.filter(t => t.status === 'لم تبدأ' || t.status === 'متأخرة' || t.status === 'معلقة').length;
+      const avgProgress = total ? Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / total) : 0;
+      const completedPct = total ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('kpiTotalTasks').textContent = total;
+      document.getElementById('kpiOverallProgress').textContent = `${avgProgress}%`;
+      document.getElementById('kpiOverallBar').style.width = `${avgProgress}%`;
+      document.getElementById('kpiCompletedCount').textContent = completed;
+      document.getElementById('kpiCompletedPct').textContent = `(${completedPct}%)`;
+      document.getElementById('kpiInProgressCount').textContent = inProgress;
+      document.getElementById('kpiPendingCount').textContent = pending;
+      document.getElementById('kpiDelayedBadge').textContent = `${delayed} متأخرة`;
+
+      renderOwnerCards();
+      renderCharts();
+      applyFilters();
     }
 
-    function resetFilters() {
-      document.getElementById("filterOwner").value = "ALL";
-      document.getElementById("filterQuarter").value = "ALL";
-      document.getElementById("filterStatus").value = "ALL";
-      document.getElementById("searchInput").value = "";
-      renderAll();
-    }
-
-    function openTaskModal(taskId) {
-      var task = tasks.find(function (t) { return t.id === taskId; });
-      if (!task) return;
-      currentEditingId = taskId;
-
-      document.getElementById("modalTaskId").textContent = task.id;
-      document.getElementById("modalTaskTitle").textContent = task.title;
-      document.getElementById("modalOwner").textContent = task.owner;
-      document.getElementById("modalPeriod").textContent = task.quarter + " (" + task.month + ")";
-      document.getElementById("modalAxis").textContent = task.axis;
-      document.getElementById("modalPctRange").value = task.pct;
-      document.getElementById("modalPctVal").textContent = task.pct + "%";
-      document.getElementById("modalEvidence").value = task.evidence || "";
-
-      var clContainer = document.getElementById("modalChecklist");
-      clContainer.innerHTML = "";
-      (task.checklist || []).forEach(function (item, idx) {
-        var label = document.createElement("label");
-        label.className = "flex items-center gap-2 bg-slate-50 hover:bg-slate-100 p-2 rounded-xl border border-slate-200 cursor-pointer text-xs";
-        label.innerHTML =
-          '<input type="checkbox" data-cl-idx="' + idx + '" ' + (item.done ? "checked" : "") + ' class="accent-[#0a8e6e] w-4 h-4 rounded" />' +
-          '<span class="' + (item.done ? "line-through text-slate-400" : "text-slate-700 font-medium") + '">' + item.text + '</span>';
-        clContainer.appendChild(label);
-      });
-
-      var modal = document.getElementById("taskModal");
-      modal.classList.remove("hidden");
-      modal.style.display = "flex";
-    }
-
-    function closeTaskModal() {
-      var modal = document.getElementById("taskModal");
-      modal.classList.add("hidden");
-      modal.style.display = "none";
-      currentEditingId = null;
-    }
-
-    function syncModalPct(val) {
-      document.getElementById("modalPctVal").textContent = val + "%";
-    }
-
-    function saveTaskModal() {
-      if (!currentEditingId) return;
-      var task = tasks.find(function (t) { return t.id === currentEditingId; });
-      if (!task) return;
-
-      var newPct = parseInt(document.getElementById("modalPctRange").value, 10) || 0;
-      var newEvidence = document.getElementById("modalEvidence").value.trim();
-
-      var checks = document.querySelectorAll("#modalChecklist input[type='checkbox']");
-      checks.forEach(function (cb) {
-        var idx = parseInt(cb.getAttribute("data-cl-idx"), 10);
-        if (task.checklist && task.checklist[idx]) {
-          task.checklist[idx].done = cb.checked;
-        }
-      });
-
-      task.pct = newPct;
-      task.status = computeStatusFromPct(newPct);
-      task.evidence = newEvidence;
-
-      saveTasks();
-      renderAll();
-      closeTaskModal();
-      showToast("تم حفظ تحديث المهمة " + task.id + " بنجاح");
-    }
-
-    function handleExcelUpload(event) {
-      var file = event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === "undefined") {
-        showToast("مكتبة قراءة الإكسل قيد التحميل، حاول مرة أخرى");
+    function renderOwnerCards() {
+      const container = document.getElementById('ownerCardsContainer');
+      if (!container) return;
+      const owners = [...new Set(tasks.map(t => t.owner).filter(Boolean))];
+      if (!owners.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200">ستظهر بطاقات مسارات فريق القسم تلقائياً عند استيراد البيانات أو إضافة المهام.</div>`;
         return;
       }
 
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          var data = new Uint8Array(e.target.result);
-          var wb = XLSX.read(data, { type: "array" });
-          var sheetName = wb.SheetNames.indexOf("المهام بالتواريخ") !== -1
-            ? "المهام بالتواريخ"
-            : wb.SheetNames[0];
-          var rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+      container.innerHTML = owners.map((owner, idx) => {
+        const color = OWNER_COLORS[idx % OWNER_COLORS.length];
+        const list = tasks.filter(t => t.owner === owner);
+        const done = list.filter(t => t.status === 'مكتملة').length;
+        const avg = list.length ? Math.round(list.reduce((s, t) => s + (Number(t.progress) || 0), 0) / list.length) : 0;
+        const track = OWNER_TRACKS[owner] || 'مسار تشغيلي معتمد في خطة 2027';
 
-          var updatedCount = 0;
-          rows.forEach(function (row) {
-            var idVal = String(row["رقم المهمة"] || row["ID"] || row["id"] || "").trim();
-            if (!idVal) return;
-            var target = tasks.find(function (t) { return t.id === idVal; });
-            if (target) {
-              var rawPct = row["نسبة الإنجاز"] !== undefined ? row["نسبة الإنجاز"] : row["pct"];
-              if (rawPct !== "" && rawPct !== undefined) {
-                var num = parseFloat(String(rawPct).replace("%", ""));
-                if (!isNaN(num)) {
-                  if (num <= 1 && String(rawPct).indexOf("%") === -1 && num > 0) num = Math.round(num * 100);
-                  target.pct = Math.max(0, Math.min(100, Math.round(num)));
-                  target.status = computeStatusFromPct(target.pct);
-                }
-              }
-              if (row["المسؤول"]) target.owner = String(row["المسؤول"]).trim();
-              if (row["المهمة"]) target.title = String(row["المهمة"]).trim();
-              if (row["الدليل"] || row["رابط الدليل"]) {
-                target.evidence = String(row["الدليل"] || row["رابط الدليل"]).trim();
-              }
-              updatedCount++;
-            }
-          });
-
-          saveTasks();
-          renderAll();
-          showToast("تم استيراد وتحديث " + updatedCount + " مهمة من ملف الإكسل");
-        } catch (err) {
-          showToast("تعذر قراءة ملف الإكسل، تأكد من صيغة الملف");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-      event.target.value = "";
+        return `
+          <div onclick="filterByOwnerCard('${owner.replace(/'/g, "\\'")}')" class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 hover:border-[#0A8E6E] transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold" style="color:${color}">${owner}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-[#111144]">${list.length} مهمة</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-1">${track}</p>
+            <div class="flex items-center justify-between text-xs font-bold mt-3">
+              <span class="text-slate-600">المكتملة: <strong class="text-[#0A8E6E]">${done}</strong></span>
+              <span style="color:${color}">${avg}% إنجاز</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
+              <div class="h-full rounded-full progress-bar-fill" style="width:${avg}%; background-color:${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function exportTasksCSV() {
-      var headers = ["رقم المهمة", "المحور", "المهمة", "المسؤول", "الربع", "الشهر", "نسبة الإنجاز", "الحالة", "رابط الدليل"];
-      var lines = [headers.join(",")];
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = 'Cairo';
 
-      tasks.forEach(function (t) {
-        var row = [
-          t.id,
-          '"' + (t.axis || "").replace(/"/g, '""') + '"',
-          '"' + (t.title || "").replace(/"/g, '""') + '"',
-          '"' + (t.owner || "").replace(/"/g, '""') + '"',
-          t.quarter,
-          '"' + (t.month || "") + '"',
-          t.pct + "%",
-          '"' + t.status + '"',
-          '"' + (t.evidence || "").replace(/"/g, '""') + '"'
-        ];
-        lines.push(row.join(","));
-      });
-
-      var csvContent = "\uFEFF" + lines.join("\n");
-      var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = "تحديث_الخطة_التشغيلية_2027.csv";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير ملف CSV بنجاح");
-    }
-
-    function applyLogoDataUrl(dataUrl) {
-      var imgEl = document.getElementById("universityLogoImg");
-      var svgEl = document.getElementById("universityLogoSvg");
-      if (imgEl && dataUrl) {
-        imgEl.src = dataUrl;
-        imgEl.classList.remove("hidden");
-        if (svgEl) {
-          svgEl.classList.add("hidden");
-          svgEl.classList.remove("flex");
-        }
-      }
-    }
-
-    function handleLogoUpload(event) {
-      var file = event.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        var dataUrl = e.target.result;
-        try {
-          localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
-        } catch (err) {}
-        applyLogoDataUrl(dataUrl);
-        showToast("تم تحديث شعار الجامعة بنجاح");
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function loadSavedLogo() {
-      try {
-        var saved = localStorage.getItem(LOGO_STORAGE_KEY);
-        if (saved) applyLogoDataUrl(saved);
-      } catch (e) {}
-    }
-
-    function applyOneDriveLinkUI(url) {
-      var openBtn = document.getElementById("openOneDriveDirectBtn");
-      var statusEl = document.getElementById("syncStatusText");
-      if (!openBtn) return;
-      if (url && url.trim()) {
-        openBtn.href = url.trim();
-        openBtn.classList.remove("hidden");
-        openBtn.style.display = "inline-flex";
-        if (statusEl) statusEl.textContent = "تم ربط مرجع ملف OneDrive بنجاح — التعديلات محفوظة تلقائياً";
-      } else {
-        openBtn.href = "#";
-        openBtn.classList.add("hidden");
-        openBtn.style.display = "none";
-        if (statusEl) statusEl.textContent = "جاهز — جميع التعديلات تُحفظ تلقائياً في المتصفح";
-      }
-    }
-
-    function loadSavedOneDriveLink() {
-      var saved = "";
-      try {
-        saved = localStorage.getItem(ONEDRIVE_LINK_KEY) || "";
-      } catch (e) {
-        saved = window._memOneDriveLink || "";
-      }
-      applyOneDriveLinkUI(saved);
-    }
-
-    function openOneDriveLinkModal() {
-      var modal = document.getElementById("oneDriveModal");
-      var input = document.getElementById("oneDriveUrlInput");
-      if (!modal || !input) return;
-      var currentVal = "";
-      try {
-        currentVal = localStorage.getItem(ONEDRIVE_LINK_KEY) || "";
-      } catch (e) {
-        currentVal = window._memOneDriveLink || "";
-      }
-      input.value = currentVal;
-      modal.style.display = "flex";
-    }
-
-    function closeOneDriveLinkModal() {
-      var modal = document.getElementById("oneDriveModal");
-      if (modal) modal.style.display = "none";
-    }
-
-    function saveOneDriveLink() {
-      var input = document.getElementById("oneDriveUrlInput");
-      var url = input ? input.value.trim() : "";
-      window._memOneDriveLink = url;
-      try {
-        localStorage.setItem(ONEDRIVE_LINK_KEY, url);
-      } catch (e) {}
-      applyOneDriveLinkUI(url);
-      closeOneDriveLinkModal();
-      showToast(url ? "تم حفظ رابط OneDrive بنجاح" : "تم حذف رابط OneDrive");
-    }
-
-    function clearOneDriveLink() {
-      var input = document.getElementById("oneDriveUrlInput");
-      if (input) input.value = "";
-      saveOneDriveLink();
-    }
-
-    (function bindOneDriveEvents() {
-      var btnOpen = document.getElementById("btnManageOneDrive");
-      var btnCloseTop = document.getElementById("btnCloseOneDriveTop");
-      var btnCancel = document.getElementById("btnCancelOneDrive");
-      var btnClear = document.getElementById("btnClearOneDrive");
-      var btnSave = document.getElementById("btnSaveOneDrive");
-      var modal = document.getElementById("oneDriveModal");
-
-      if (btnOpen) btnOpen.addEventListener("click", openOneDriveLinkModal);
-      if (btnCloseTop) btnCloseTop.addEventListener("click", closeOneDriveLinkModal);
-      if (btnCancel) btnCancel.addEventListener("click", closeOneDriveLinkModal);
-      if (btnClear) btnClear.addEventListener("click", clearOneDriveLink);
-      if (btnSave) btnSave.addEventListener("click", saveOneDriveLink);
-      if (modal) {
-        modal.addEventListener("click", function (e) {
-          if (e.target === modal) closeOneDriveLinkModal();
+      const statusLabels = ['مكتملة', 'قيد التنفيذ', 'لم تبدأ', 'متأخرة', 'معلقة'];
+      const statusCounts = statusLabels.map(st => tasks.filter(t => t.status === st).length);
+      const sCanvas = document.getElementById('statusChart');
+      if (sCanvas) {
+        if (statusChartInstance) statusChartInstance.destroy();
+        statusChartInstance = new Chart(sCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              data: statusCounts,
+              backgroundColor: ['#0A8E6E', '#4056E3', '#94A3B8', '#E11D48', '#E5C603'],
+              borderWidth: 2
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
       }
-    })();
 
-    // التشغيل الأولي للوحة
-    loadSavedLogo();
-    loadSavedOneDriveLink();
-    loadTasks();
-    renderAll();
+      const owners = [...new Set(tasks.map(t => t.owner).filter(Boolean))];
+      const ownerAvgs = owners.map(o => {
+        const list = tasks.filter(t => t.owner === o);
+        return list.length ? Math.round(list.reduce((s, t) => s + (Number(t.progress) || 0), 0) / list.length) : 0;
+      });
+      const oCanvas = document.getElementById('ownerChart');
+      if (oCanvas) {
+        if (ownerChartInstance) ownerChartInstance.destroy();
+        ownerChartInstance = new Chart(oCanvas, {
+          type: 'bar',
+          data: {
+            labels: owners,
+            datasets: [{
+              label: 'متوسط الإنجاز %',
+              data: ownerAvgs,
+              backgroundColor: ['#0A8E6E', '#4056E3', '#00AEDA', '#111144'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100 } }
+          }
+        });
+      }
+
+      const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+      const qTotals = quarters.map(q => tasks.filter(t => t.quarter === q).length);
+      const qDone = quarters.map(q => tasks.filter(t => t.quarter === q && t.status === 'مكتملة').length);
+      const qCanvas = document.getElementById('quarterChart');
+      if (qCanvas) {
+        if (quarterChartInstance) quarterChartInstance.destroy();
+        quarterChartInstance = new Chart(qCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+            datasets: [
+              { label: 'إجمالي المهام', data: qTotals, backgroundColor: '#4056E3', borderRadius: 6 },
+              { label: 'المكتملة', data: qDone, backgroundColor: '#40E0D0', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tasksTableBody');
+      if (!tbody) return;
+      if (!filteredTasks.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs sm:text-sm">لا توجد مهام معروضة حالياً. استورد ملف Excel / CSV أو أضف مهمة جديدة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredTasks.map(t => {
+        const badgeCls = t.status === 'مكتملة'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (t.status === 'قيد التنفيذ'
+              ? 'bg-blue-100 text-blue-800'
+              : (t.status === 'متأخرة' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'));
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-bold text-[#111144] whitespace-nowrap">${t.id}</td>
+            <td class="py-3 px-3 font-bold text-[#111144]">${t.title}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-[#4056E3]/10 text-[#4056E3]">${t.domain}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap font-semibold text-slate-700">${t.owner}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${t.quarter}${t.month ? ' - ' + t.month : ''}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <select onchange="updateTaskStatus('${t.id}', this.value)" class="px-2 py-1 rounded-lg text-xs font-bold border border-slate-200 ${badgeCls}">
+                ${['لم تبدأ', 'قيد التنفيذ', 'مكتملة', 'متأخرة', 'معلقة'].map(st => `<option value="${st}" ${t.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <input type="range" min="0" max="100" value="${t.progress}" onchange="updateTaskProgress('${t.id}', this.value)" class="w-24 accent-[#0A8E6E] cursor-pointer" />
+                <span class="text-xs font-extrabold text-[#111144] w-9">${t.progress}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600">${t.deliverable}</td>
+            <td class="py-3 px-3 text-center no-print">
+              <button onclick="deleteTask('${t.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold cursor-pointer" title="حذف">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTaskProgress(id, val) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      t.progress = pct;
+      if (pct === 100) t.status = 'مكتملة';
+      else if (pct > 0 && t.status === 'لم تبدأ') t.status = 'قيد التنفيذ';
+      saveTasks();
+      renderDashboard();
+    }
+
+    function updateTaskStatus(id, st) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = st;
+      if (st === 'مكتملة') t.progress = 100;
+      else if (st === 'لم تبدأ') t.progress = 0;
+      saveTasks();
+      renderDashboard();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      populateOwnerFilter();
+      renderDashboard();
+      notify('تم حذف المهمة.');
+    }
+
+    function openAddTaskModal() {
+      const m = document.getElementById('addTaskModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeAddTaskModal() {
+      const m = document.getElementById('addTaskModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function handleAddTask(event) {
+      event.preventDefault();
+      const title = document.getElementById('newTitle').value.trim();
+      const domain = document.getElementById('newDomain').value.trim();
+      const owner = document.getElementById('newOwner').value.trim();
+      const quarter = document.getElementById('newQuarter').value;
+      const month = document.getElementById('newMonth').value.trim();
+      const progress = Math.max(0, Math.min(100, parseInt(document.getElementById('newProgress').value, 10) || 0));
+      const deliverable = document.getElementById('newDeliverable').value.trim();
+
+      tasks.unshift({
+        id: 'T' + String(tasks.length + 1).padStart(3, '0'),
+        title,
+        domain,
+        owner,
+        quarter,
+        month,
+        status: progress === 100 ? 'مكتملة' : (progress > 0 ? 'قيد التنفيذ' : 'لم تبدأ'),
+        progress,
+        deliverable
+      });
+      saveTasks();
+      populateOwnerFilter();
+      renderDashboard();
+      document.getElementById('addTaskForm').reset();
+      closeAddTaskModal();
+      notify('تمت إضافة المهمة بنجاح.');
+    }
+
+    function openResetConfirm() {
+      const m = document.getElementById('resetConfirmModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeResetConfirm() {
+      const m = document.getElementById('resetConfirmModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function confirmResetData() {
+      tasks = [];
+      linkedFileHandle = null;
+      stopAutoWatch();
+      const liveBar = document.getElementById('liveFileBar');
+      if (liveBar) liveBar.classList.add('hidden');
+      saveTasks();
+      populateOwnerFilter();
+      renderDashboard();
+      closeResetConfirm();
+      notify('تم تصفير اللوحة بنجاح (0 مهام).');
+    }
+
+    function exportTasksToCSV() {
+      if (!tasks.length) {
+        notify('لا توجد مهام لتصديرها حالياً.');
+        return;
+      }
+      const headers = ['الرمز', 'المهمة', 'المجال', 'المسؤول', 'الربع', 'الشهر', 'الحالة', 'نسبة الإنجاز', 'المخرج'];
+      const rows = tasks.map(t => [t.id, t.title, t.domain, t.owner, t.quarter, t.month, t.status, t.progress + '%', t.deliverable]);
+      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'خطة_استمرارية_الاعمال_2027.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      notify('تم تصدير ملف CSV بنجاح.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadMeta();
+      tasks = loadTasks();
+      applyBrandingUI();
+      populateOwnerFilter();
+      renderDashboard();
+    });
   </script>
 </body>
 </html>
